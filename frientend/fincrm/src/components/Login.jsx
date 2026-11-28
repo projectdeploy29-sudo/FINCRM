@@ -56,6 +56,7 @@ export default function Login({ onLogin }) {
   const [busy, setBusy] = useState(false)
   const [registering, setRegistering] = useState(Boolean(registrationToken))
   const [page, setPage] = useState(registrationToken || (resetUid && resetToken) ? 'login' : 'home')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [websiteIntroVisible, setWebsiteIntroVisible] = useState(() => {
     if (registrationToken || (resetUid && resetToken)) return false
     try { return window.sessionStorage.getItem('auron_website_intro_seen') !== 'true' } catch { return false }
@@ -74,6 +75,13 @@ export default function Login({ onLogin }) {
   useEffect(() => {
     localStorage.setItem('auron_public_theme', darkTheme ? 'dark' : 'light')
   }, [darkTheme])
+
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined
+    const closeOnEscape = (event) => { if (event.key === 'Escape') setMobileNavOpen(false) }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [mobileNavOpen])
 
   const finishWebsiteIntro = useCallback(() => {
     try { window.sessionStorage.setItem('auron_website_intro_seen', 'true') } catch { /* Intro still completes if storage is unavailable. */ }
@@ -171,15 +179,17 @@ export default function Login({ onLogin }) {
   function navigatePublicPage(nextPage) {
     setPage(nextPage)
     setRegistering(false)
+    setMobileNavOpen(false)
     setError('')
     setPendingPublicScroll(nextPage === 'plans' ? 'plans' : 'top')
   }
 
   return <main className={`public-layout${darkTheme ? ' theme-dark' : ''}`}>
-    <header className="public-header"><button type="button" className="public-brand" onClick={() => { if (registrationToken) { setPage('login'); setError(''); return } navigatePublicPage('home') }} aria-label="Auron FIN CRM home">
+    <header className={`public-header${mobileNavOpen ? ' public-menu-open' : ''}`}><button type="button" className="public-brand" onClick={() => { if (registrationToken) { setPage('login'); setError(''); return } navigatePublicPage('home') }} aria-label="Auron FIN CRM home">
       <img src={logoUrl} alt="" /><span><strong>AURON</strong> FIN CRM</span>
     </button>
-      {registrationToken ? <p className="registration-link-label">Complete your registration</p> : <nav aria-label="Public navigation">
+      {!registrationToken && <button type="button" className="public-mobile-menu" aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileNavOpen} aria-controls="public-main-navigation" onClick={() => setMobileNavOpen((open) => !open)}><span /><span /><span /></button>}
+      {registrationToken ? <p className="registration-link-label">Complete your registration</p> : <nav id="public-main-navigation" aria-label="Public navigation">
         {[['home', 'Home'], ['plans', 'Plans'], ['about', 'About us'], ['contact', 'Contact us'], ['user-manual', 'User manual']].map(([id, label]) => <button type="button" key={id} className={`public-nav-${id}${page === id ? ' active' : ''}`} aria-current={page === id ? 'page' : undefined} onClick={() => navigatePublicPage(id)}>{label}</button>)}
         <button type="button" className={`public-login-link${page === 'login' ? ' active' : ''}`} aria-label="Sign in" title="Sign in" onClick={() => navigatePublicPage('login')}><span className="public-avatar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg></span></button>
         <button type="button" className="public-theme-toggle" aria-label={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkTheme} title={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => setDarkTheme((current) => !current)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none">{darkTheme ? <><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></> : <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z" />}</svg></button>

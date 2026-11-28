@@ -77,3 +77,24 @@
   .plan-catalog .plan-modal form{margin:12px 14px 16px}
 }
 @media(prefers-reduced-motion:reduce){.plan-catalog .plan-modal{animation:none}}
+.plan-cycle-picker button,.plan-catalog .plan-cta,.plan-modal-actions button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease,color .2s ease}
+.plan-cycle-picker button:hover,.plan-modal-actions button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(23,29,53,.09)}
+.plan-catalog .plan-cta:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(23,29,53,.15)}
+@media(prefers-reduced-motion:reduce){.plan-cycle-picker button,.plan-catalog .plan-cta,.plan-modal-actions button{transition:none}.plan-cycle-picker button:hover,.plan-catalog .plan-cta:not(:disabled):hover,.plan-modal-actions button:hover{transform:none}}
+.plan-catalog .payment-success-backdrop{z-index:80;background:rgba(12,18,33,.64);backdrop-filter:blur(5px);animation:paymentBackdropEnter .2s ease both}
+.payment-success-modal{position:relative;width:min(460px,calc(100vw - 32px));display:grid;justify-items:center;padding:35px 32px 29px;border:1px solid #e4e8ef;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(236,48,59,.09),transparent 54%),linear-gradient(145deg,#fff,#f8f9fc);box-shadow:0 26px 84px rgba(8,14,29,.28);text-align:center;animation:paymentModalEnter .32s cubic-bezier(.2,.75,.25,1) both}
+.payment-success-close{top:13px;right:13px;width:34px;height:34px;border:1px solid #e6e9ef;border-radius:9px;background:#fff;color:#67748a;font-size:22px;transition:transform .18s ease,background-color .18s ease,color .18s ease}
+.payment-success-close:hover{transform:rotate(90deg);background:#fff0f1;color:#c72d38}
+.payment-success-mark{width:58px;height:58px;display:grid;place-items:center;margin:0 0 14px;border:1px solid #b9ead1;border-radius:50%;background:linear-gradient(145deg,#e5fff1,#c9f5dc);color:#0c9960;font-size:27px;font-weight:800;box-shadow:0 8px 21px rgba(17,153,96,.13);animation:paymentMarkEnter .4s .08s cubic-bezier(.2,.75,.25,1) both}
+.payment-success-eyebrow{margin:0 0 8px;color:#139160;font-size:9px;font-weight:850;letter-spacing:.14em}
+.payment-success-modal h2{margin:0;color:#171d35;font-size:32px;letter-spacing:-.055em}
+.payment-success-detail{max-width:365px;margin:10px 0 0;color:#657188;font-size:13px;line-height:1.7}
+.payment-success-email{width:100%;margin:18px 0 0;padding:12px;border:1px solid #dfeee6;border-radius:10px;background:#f3fcf7;color:#62756a;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.payment-success-email strong{display:block;margin-top:4px;color:#137b51;font-size:12px}
+.payment-success-continue{width:100%;min-height:46px;margin-top:21px;border:1px solid #df303b;border-radius:10px;background:linear-gradient(135deg,#f04450,#d72d39);color:#fff;font-size:13px;font-weight:750;box-shadow:0 9px 19px rgba(220,48,59,.2);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.payment-success-continue:hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 13px 24px rgba(220,48,59,.28)}
+@keyframes paymentBackdropEnter{from{opacity:0}to{opacity:1}}
+@keyframes paymentModalEnter{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes paymentMarkEnter{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@media(max-width:560px){.payment-success-modal{padding:31px 21px 23px;border-radius:17px}.payment-success-modal h2{font-size:28px}.payment-success-detail{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.plan-catalog .payment-success-backdrop,.payment-success-modal,.payment-success-mark,.payment-success-close,.payment-success-continue{animation:none!important;transition:none!important}.payment-success-mark{transform:none}}

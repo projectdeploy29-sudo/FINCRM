@@ -150,6 +150,7 @@
 .landing-plans .landing-section-heading{margin-bottom:24px}
 .landing-plans .landing-section-heading h2{font-size:clamp(29px,3.5vw,42px)}
 .landing-plans .public-plans{max-width:none;margin:0;padding:0}
+.landing-plans{scroll-margin-top:88px}
 .landing-plans .plans-intro{display:none}
 .landing-plans .plan-cycle-picker{margin-bottom:22px}
 .landing-plans .plan-card{min-height:0;padding:24px 23px;border-radius:15px;box-shadow:0 8px 24px rgba(23,29,53,.045);transition:transform .32s cubic-bezier(.2,.75,.25,1),box-shadow .32s ease,border-color .32s ease}

@@ -1,11 +1,16 @@
 import { useMemo, useState } from 'react'
 import './PublicInfoPage.css'
 
-// Replace these values with the approved public contact details when available.
 const contactDetails = [
-  ['Email', 'To be added'],
-  ['Phone', 'To be added'],
-  ['Office', 'To be added'],
+  { label: 'General enquiries', value: 'contact@alphaauron.com', href: 'mailto:contact@alphaauron.com' },
+  { label: 'Founder & CEO · M Kishore Kumar Naik', value: 'ceo@alphaauron.com', href: 'mailto:ceo@alphaauron.com' },
+  { label: 'Phone', value: '+91 63030 59843', href: 'tel:+916303059843' },
+  { label: 'Website', value: 'alphaauron.com', href: 'https://alphaauron.com/' },
+]
+const officeAddress = '28-39/6, First Floor, Punganur, 28th Block, Kothaindlu, Madanapalli Road, Chittoor, Andhra Pradesh, India.'
+const corporateDetails = [
+  ['CIN', 'U62099AP2026PTC124821'],
+  ['GSTIN', '37ABFCA2197M1Z7'],
 ]
 
 const manualSections = [
@@ -124,23 +129,35 @@ function PageHeader({ eyebrow, title, description, onNavigate }) {
 
 function AboutContent() {
   return <div className="public-info-content">
-    <section className="public-info-lede"><span>ONE CONNECTED WORKSPACE</span><h2>Keep the next step clear.</h2><p>Auron FIN CRM helps finance and customer-facing teams keep customer records, lead progress, assigned work, follow-ups, repayment schedules, and payment activity together. Teams can see what needs attention and who owns the next action.</p></section>
-    <div className="public-info-card-grid">
+    <section className="public-info-lede"><span>ABOUT AURON FIN CRM</span><h2>One workspace for the work behind every customer relationship.</h2><p>Auron FIN CRM is a finance-focused customer relationship workspace for organizations that need to coordinate people, customer records, and operational follow-through. It brings customer and lead information together with staff responsibilities, tasks, follow-ups, repayment schedules, payment records, and reporting.</p><p>The goal is to help teams understand where a relationship stands, who is responsible for the next action, and what work needs attention. The workspace uses organization roles and permissions so people can work within the access their organization assigns.</p></section>
+    <section className="about-product-overview"><div><span>THE PRODUCT</span><h2>From first contact to ongoing account activity.</h2><p>Teams can begin with a customer record, move eligible records into the lead workflow, coordinate tasks and conversations, and review repayment and payment activity in the same system.</p></div><div className="about-product-steps">{[['01', 'Organize', 'Keep customer, lead, and staff records together.'], ['02', 'Coordinate', 'Assign tasks and schedule follow-ups with clear ownership.'], ['03', 'Track', 'Review lead progress, repayment schedules, and payment records.'], ['04', 'Understand', 'Use dashboards, pipeline views, and reports to review accessible activity.']].map(([number, title, body]) => <article key={number}><span>{number}</span><div><strong>{title}</strong><p>{body}</p></div></article>)}</div></section>
+    <section className="about-parent-intro"><span>THE COMPANY BEHIND THE PRODUCT</span><h2>Alpha Auron: financial technology, software, and intelligence.</h2><p>Alpha Auron Private Limited combines software engineering, artificial intelligence, digital infrastructure, financial service connectivity, and professional ecosystems. Auron FIN CRM brings that software focus to the day-to-day work of finance and customer-facing teams. Alpha Auron is an initiative of Krish Global Ventures (The KGV Group), founded and led by M Kishore Kumar Naik.</p></section>
+    <div className="public-info-card-grid about-capability-grid">
       {[
-        ['Organize relationships', 'Keep customer and lead details in a shared workspace, with visibility shaped by each organization’s roles and permissions.'],
-        ['Coordinate the work', 'Assign tasks, schedule customer and lead follow-ups, and record outcomes so work has a clear owner and next step.'],
-        ['Review activity', 'Use the dashboard, pipeline, and reports to follow stages, due work, and payment activity within your access scope.'],
+        ['FinTech', 'Build digital financial ecosystems and the platforms through which modern financial services reach people.'],
+        ['Financial software', 'Engineer applications and platforms for financial operations, records, and money movement.'],
+        ['Financial AI', 'Apply automation and analytics to financial work, helping people get useful information for decisions.'],
+        ['Connectivity', 'Connect customers, institutions, professionals, and technology through coordinated services and partnerships.'],
       ].map(([title, description], index) => <article className="public-info-feature" key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{description}</p></article>)}
     </div>
-    <section className="public-info-parent"><div><span>OUR PARENT COMPANY</span><h2>Built with Alpha Auron</h2><p>Auron FIN CRM is part of the Alpha Auron product family. Alpha Auron Private Limited works across financial technology, financial software, artificial intelligence, and digital innovation.</p></div><a href="https://alphaauron.com/" target="_blank" rel="noopener noreferrer">Learn about Alpha Auron <span aria-hidden="true">↗</span></a></section>
+    <div className="about-vision-grid"><article><span>OUR VISION</span><h3>A more intelligent financial future.</h3><p>Alpha Auron’s vision is to make financial services more accessible, efficient, secure, and meaningful through connected technology.</p></article><article><span>OUR MISSION</span><h3>Build. Intelligence. Connect.</h3><p>The company focuses on scalable financial software, responsible artificial intelligence, simpler financial operations, and connections to appropriate financial solutions.</p></article></div>
+    <section className="about-values"><div><span>OUR VALUES</span><h2>How Alpha Auron approaches its work.</h2></div><div className="about-values-grid">{[
+      ['Innovation', 'Explore new technology and practical ways to solve financial problems.'],
+      ['Integrity', 'Work with transparency, accountability, and clear product communication.'],
+      ['Intelligence', 'Use data and AI responsibly to support human judgement.'],
+      ['Collaboration', 'Build value with customers, partners, and professionals.'],
+      ['Excellence', 'Aim for reliable, scalable, and high-quality software.'],
+      ['Growth', 'Build sustainable products, teams, and long-term partnerships.'],
+    ].map(([title, body]) => <article key={title}><strong>{title}</strong><p>{body}</p></article>)}</div></section>
+    <section className="public-info-parent"><div><span>LEARN MORE</span><h2>Explore Alpha Auron</h2><p>Read about the company, its capabilities, products, and work across financial technology and artificial intelligence.</p></div><a href="https://alphaauron.com/about" target="_blank" rel="noopener noreferrer">Visit Alpha Auron <span aria-hidden="true">↗</span></a></section>
   </div>
 }
 
 function ContactContent() {
   return <div className="public-info-content">
-    <section className="public-info-lede"><span>CONTACT AURON FIN CRM</span><h2>Let’s talk about your team’s workflow.</h2><p>Auron FIN CRM brings customer, lead, staff task, follow-up, and repayment activity into one finance workspace. It is associated with Alpha Auron Private Limited, a financial technology and artificial intelligence company.</p></section>
-    <section className="contact-details-panel"><div><span>CONTACT DETAILS</span><h2>We’re preparing our contact channels.</h2><p>These fields are placeholders. Add the public details you want customers to use when you are ready.</p></div><div className="contact-detail-list">{contactDetails.map(([label, value]) => <article key={label}><span>{label}</span><strong>{value}</strong></article>)}</div></section>
-    <a className="public-info-external-link" href="https://alphaauron.com/" target="_blank" rel="noopener noreferrer">Visit Alpha Auron <span aria-hidden="true">↗</span></a>
+    <section className="public-info-lede"><span>CONTACT AURON FIN CRM</span><h2>Connect with the team behind the product.</h2><p>Auron FIN CRM is a finance-focused customer relationship workspace from Alpha Auron Private Limited, a financial technology and artificial intelligence company. For product, partnership, or general enquiries, use the published Alpha Auron contact channels below.</p></section>
+    <section className="contact-details-panel"><div><span>ALPHA AURON PRIVATE LIMITED</span><h2>Contact details</h2><p>General enquiries and company information are available through these channels.</p><address className="contact-office-address"><strong>Office address</strong>{officeAddress}</address><div className="contact-corporate-details">{corporateDetails.map(([label, value]) => <span key={label}><b>{label}</b>{value}</span>)}</div></div><div className="contact-detail-list">{contactDetails.map(({ label, value, href }) => <a key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}><span>{label}</span><strong>{value}</strong></a>)}</div></section>
+    <a className="public-info-external-link" href="https://alphaauron.com/contact" target="_blank" rel="noopener noreferrer">Open Alpha Auron contact page <span aria-hidden="true">↗</span></a>
   </div>
 }
 
@@ -186,7 +203,7 @@ export default function PublicInfoPage({ page, onNavigate }) {
   const content = pageContent[page]
   if (!content) return null
   const { Content } = content
-  return <main className={`public-info-page public-info-${page}`}>
+  return <main key={page} className={`public-info-page public-info-${page}`}>
     <PageHeader eyebrow={content.eyebrow} title={content.title} description={content.description} onNavigate={onNavigate} />
     <Content />
   </main>

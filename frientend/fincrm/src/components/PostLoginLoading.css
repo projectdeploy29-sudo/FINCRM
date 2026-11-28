@@ -1,0 +1,27 @@
+.post-login-loading{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(ellipse at 50% 10%,#263252 0%,#171d35 50%,#111629 100%);color:#f5f7fc;animation:postLoginFadeIn .28s ease both}
+.post-login-grid{position:absolute;inset:0;opacity:.17;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse at center,#000,transparent 76%)}
+.post-login-orb{position:absolute;width:min(48vw,470px);aspect-ratio:1;border-radius:50%;filter:blur(2px);pointer-events:none}
+.post-login-orb-one{top:-26%;right:-12%;background:radial-gradient(circle,rgba(236,48,59,.19),transparent 70%);animation:postLoginOrbFloat 5s ease-in-out infinite alternate}
+.post-login-orb-two{bottom:-30%;left:-12%;background:radial-gradient(circle,rgba(67,117,209,.24),transparent 70%);animation:postLoginOrbFloat 6s .4s ease-in-out infinite alternate-reverse}
+.post-login-card{position:relative;width:min(450px,100%);display:grid;justify-items:center;padding:35px 30px 27px;border:1px solid rgba(219,227,245,.15);border-radius:23px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));box-shadow:0 28px 85px rgba(0,0,0,.27);backdrop-filter:blur(15px);text-align:center;animation:postLoginCardEnter .45s cubic-bezier(.2,.75,.25,1) both}
+.post-login-brand-mark{position:relative;width:84px;height:84px;display:grid;place-items:center;margin-bottom:22px}
+.post-login-brand-mark>span{position:absolute;inset:0;border:1px solid rgba(236,48,59,.75);border-right-color:rgba(236,48,59,.16);border-bottom-color:rgba(236,48,59,.16);border-radius:50%;animation:postLoginSpin 1.8s linear infinite}
+.post-login-brand-mark>span::before{position:absolute;top:8px;left:8px;width:7px;height:7px;border-radius:50%;background:#ff6a72;box-shadow:0 0 15px #ec303b;content:''}
+.post-login-brand-mark img{width:59px;height:59px;border:1px solid rgba(255,255,255,.28);border-radius:50%;object-fit:cover;box-shadow:0 6px 24px rgba(0,0,0,.24)}
+.post-login-eyebrow{margin:0 0 10px;color:#f48c93;font-size:9px;font-weight:850;letter-spacing:.15em}
+.post-login-card h1{margin:0;color:#fff;font-size:clamp(26px,5vw,35px);letter-spacing:-.05em;line-height:1.1}
+.post-login-description{margin:9px 0 22px;color:#c2cadd;font-size:13px;line-height:1.6}
+.post-login-progress{width:min(270px,100%);height:4px;overflow:hidden;border-radius:6px;background:rgba(255,255,255,.12)}
+.post-login-progress span{display:block;width:44%;height:100%;border-radius:6px;background:linear-gradient(90deg,#ec303b,#ff8b91);box-shadow:0 0 12px rgba(236,48,59,.65);animation:postLoginProgress 1.1s ease-in-out infinite}
+.post-login-steps{width:min(290px,100%);display:grid;gap:9px;margin:21px 0 22px;padding:0;list-style:none;text-align:left}
+.post-login-steps li{display:flex;align-items:center;gap:9px;color:#8490a8;font-size:10px;transition:color .22s ease,transform .22s ease}
+.post-login-steps li>span{width:19px;height:19px;display:grid;flex:none;place-items:center;border:1px solid rgba(255,255,255,.17);border-radius:50%;color:#8b96ad;font-size:9px;transition:background .22s ease,border-color .22s ease,color .22s ease,transform .22s ease}
+.post-login-steps li.is-active{color:#e8edf6;transform:translateX(2px)}.post-login-steps li.is-active>span{border-color:#ec303b;background:#ec303b;color:#fff;transform:scale(1.04)}
+.post-login-powered{margin:0;color:#7f8aa1;font-size:9px;letter-spacing:.04em}.post-login-powered strong{color:#d9deea;font-weight:800}
+@keyframes postLoginFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes postLoginCardEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes postLoginSpin{to{transform:rotate(360deg)}}
+@keyframes postLoginProgress{0%{transform:translateX(-115%)}55%{transform:translateX(105%)}100%{transform:translateX(245%)}}
+@keyframes postLoginOrbFloat{from{transform:translate3d(0,0,0) scale(.96)}to{transform:translate3d(12px,-9px,0) scale(1.04)}}
+@media(max-width:560px){.post-login-loading{padding:16px}.post-login-card{padding:29px 20px 24px;border-radius:19px}.post-login-brand-mark{width:72px;height:72px;margin-bottom:19px}.post-login-brand-mark img{width:51px;height:51px}.post-login-description{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.post-login-loading,.post-login-card,.post-login-brand-mark>span,.post-login-progress span,.post-login-orb,.post-login-steps li,.post-login-steps li>span{animation:none!important;transition:none!important}.post-login-progress span{width:72%;transform:none}}

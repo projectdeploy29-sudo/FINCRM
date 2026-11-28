@@ -16,6 +16,7 @@ import PlanCatalog from './components/PlanCatalog'
 import EnterpriseCheckoutPage from './components/EnterpriseCheckoutPage'
 import EnterpriseManagementPage from './components/EnterpriseManagementPage'
 import SubscriptionPlanManagementPage from './components/SubscriptionPlanManagementPage'
+import PostLoginLoading from './components/PostLoginLoading'
 import BrandFooter from './components/BrandFooter'
 import { getPresetDateRange } from './dateRange'
 import logoUrl from './assets/logo.jpg'
@@ -80,6 +81,8 @@ function PlatformAdminShell({ user, activeModule, onNavigate, onSignOut, childre
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem('fincrm_access') || '')
   const [profile, setProfile] = useState(null)
+  const [showPostLoginLoading, setShowPostLoginLoading] = useState(false)
+  const [postLoginProfileReady, setPostLoginProfileReady] = useState(true)
   const [activeRole, setActiveRole] = useState(localStorage.getItem('fincrm_active_role') || '')
   const [activeModule, setActiveModule] = useState('dashboard')
   const [dateRange, setDateRange] = useState(() => getPresetDateRange('today'))
@@ -116,13 +119,27 @@ export default function App() {
         setActiveRole(data.role.code)
         localStorage.setItem('fincrm_active_role', data.role.code)
       }
+      setPostLoginProfileReady(true)
     }).catch(() => {
       if (!active) return
       const claims = parseJwt(token)
       if (!claims.username) { setToken(''); localStorage.removeItem('fincrm_access') }
+      setPostLoginProfileReady(true)
     })
     return () => { active = false }
   }, [api, token, activeRole])
+
+  useEffect(() => {
+    if (!showPostLoginLoading || !postLoginProfileReady) return undefined
+    const timer = window.setTimeout(() => setShowPostLoginLoading(false), 850)
+    return () => window.clearTimeout(timer)
+  }, [showPostLoginLoading, postLoginProfileReady])
+
+  useEffect(() => {
+    if (!showPostLoginLoading) return undefined
+    const timeout = window.setTimeout(() => setShowPostLoginLoading(false), 8000)
+    return () => window.clearTimeout(timeout)
+  }, [showPostLoginLoading])
 
   if (new URLSearchParams(window.location.search).has('enterprise_checkout') || window.sessionStorage.getItem('fincrm_enterprise_checkout')) return <EnterpriseCheckoutPage />
   if (new URLSearchParams(window.location.search).has('reset_uid') && new URLSearchParams(window.location.search).has('reset_token')) return <Login onLogin={signIn} />
@@ -130,6 +147,8 @@ export default function App() {
   function signIn(data) {
     setToken(data.access)
     setProfile(data)
+    setShowPostLoginLoading(true)
+    setPostLoginProfileReady(false)
     const role = data.role?.code || ''
     const superAdmin = role === 'super_admin' || data.user?.is_superuser || data.is_superuser || parseJwt(data.access).is_superuser
     setActiveModule(superAdmin ? 'enterprise-management' : 'dashboard')
@@ -141,7 +160,7 @@ export default function App() {
     if (refresh) await api.logout(refresh).catch(() => {})
     localStorage.removeItem('fincrm_access'); localStorage.removeItem('fincrm_refresh')
     localStorage.removeItem('fincrm_active_role')
-    setToken(''); setProfile(null); setActiveModule('dashboard')
+    setToken(''); setProfile(null); setActiveModule('dashboard'); setShowPostLoginLoading(false); setPostLoginProfileReady(true)
   }
   function changeDateRange(preset, field, value) {
     if (preset !== 'custom') { setDateRange(getPresetDateRange(preset)); return }
@@ -154,13 +173,19 @@ export default function App() {
   }
   if (!token) return <Login onLogin={signIn} />
   const active = visibleModules.find((module) => module.id === activeModule) || visibleModules[0]
-  if (isSuperAdmin) return <PlatformAdminShell user={profile} activeModule={activeModule} onNavigate={setActiveModule} onSignOut={signOut}>
-    <div className="page-transition" key={activeModule}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : activeModule === 'edit-plans' ? <SubscriptionPlanManagementPage api={api} /> : <EnterpriseManagementPage api={api} />}</div>
-  </PlatformAdminShell>
+  if (isSuperAdmin) return <>
+    <PlatformAdminShell user={profile} activeModule={activeModule} onNavigate={setActiveModule} onSignOut={signOut}>
+      <div className="page-transition" key={activeModule}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : activeModule === 'edit-plans' ? <SubscriptionPlanManagementPage api={api} /> : <EnterpriseManagementPage api={api} />}</div>
+    </PlatformAdminShell>
+    {showPostLoginLoading && <PostLoginLoading user={profile} />}
+  </>
   function changeRole(code) { setActiveRole(code); localStorage.setItem('fincrm_active_role', code); setActiveModule('dashboard'); setDrillTarget(null) }
-  return <AppShell user={profile} modules={visibleModules} activeModule={activeModule} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onRoleChange={changeRole} onSignOut={signOut}>
-    <div className="page-transition" key={`${activeModule}-${activeRole}`}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : roleCode === 'lead_portal' ? <LeadPortalDashboard key={`lead-portal-${activeRole}`} api={api} /> : activeModule === 'enterprise-management' ? <EnterpriseManagementPage api={api} /> : activeModule === 'plans' ? <PlanCatalog api={api} user={profile?.user || profile} /> : activeModule === 'pipeline' ? <PipelinePage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'reports' ? <ReportPage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'followups' ? <FollowUpsPage modules={visibleModules} api={api} user={profile} /> : activeModule === 'payments' ? <PaymentsPage api={api} user={profile} /> : active?.type === 'dashboard' ? <Dashboard key={`${profile?.role?.code || 'loading'}-${activeRole}`} api={api} user={profile} dateRange={dateRange} onNavigate={setActiveModule} onDrillDown={setDrillTarget} /> : active?.type === 'today' ? <TodayPage key={`${activeRole}-today`} api={api} /> : active && <ResourcePage key={active.id} module={active} api={api} user={profile} />}</div>
-    {drillTarget && <Drilldown api={api} target={{ ...drillTarget, dateRange }} onClose={() => setDrillTarget(null)} />}
-    {roleCode !== 'lead_portal' && <AIAssistant key={activeRole} api={api} roleName={profile?.role?.name} />}
-  </AppShell>
+  return <>
+    <AppShell user={profile} modules={visibleModules} activeModule={activeModule} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onRoleChange={changeRole} onSignOut={signOut}>
+      <div className="page-transition" key={`${activeModule}-${activeRole}`}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : roleCode === 'lead_portal' ? <LeadPortalDashboard key={`lead-portal-${activeRole}`} api={api} /> : activeModule === 'enterprise-management' ? <EnterpriseManagementPage api={api} /> : activeModule === 'plans' ? <PlanCatalog api={api} user={profile?.user || profile} /> : activeModule === 'pipeline' ? <PipelinePage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'reports' ? <ReportPage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'followups' ? <FollowUpsPage modules={visibleModules} api={api} user={profile} /> : activeModule === 'payments' ? <PaymentsPage api={api} user={profile} /> : active?.type === 'dashboard' ? <Dashboard key={`${profile?.role?.code || 'loading'}-${activeRole}`} api={api} user={profile} dateRange={dateRange} onNavigate={setActiveModule} onDrillDown={setDrillTarget} /> : active?.type === 'today' ? <TodayPage key={`${activeRole}-today`} api={api} /> : active && <ResourcePage key={active.id} module={active} api={api} user={profile} />}</div>
+      {drillTarget && <Drilldown api={api} target={{ ...drillTarget, dateRange }} onClose={() => setDrillTarget(null)} />}
+      {roleCode !== 'lead_portal' && <AIAssistant key={activeRole} api={api} roleName={profile?.role?.name} />}
+    </AppShell>
+    {showPostLoginLoading && <PostLoginLoading user={profile} />}
+  </>
 }

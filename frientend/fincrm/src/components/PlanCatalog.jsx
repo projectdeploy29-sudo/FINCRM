@@ -52,6 +52,7 @@ export default function PlanCatalog({ api, user }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [paymentSuccess, setPaymentSuccess] = useState(null)
   const [failedPayment, setFailedPayment] = useState(null)
   const [inquiryRequestKey, setInquiryRequestKey] = useState(() => crypto.randomUUID())
 
@@ -86,6 +87,7 @@ export default function PlanCatalog({ api, user }) {
   function choosePlan(plan) {
     setError('')
     setMessage('')
+    setPaymentSuccess(null)
     if (plan.code === 'enterprise') {
       setInquiry((current) => ({ ...current, email: user?.email || current.email }))
       setInquiryRequestKey(crypto.randomUUID())
@@ -141,7 +143,7 @@ export default function PlanCatalog({ api, user }) {
     setError('')
     try {
       const result = await post('/subscriptions/checkout/verify/', payment)
-      setMessage(result.detail)
+      setPaymentSuccess({ detail: result.detail, email: email.trim() })
       setFailedPayment(null)
       setSelectedPlan(null)
     } catch (exception) {
@@ -170,6 +172,7 @@ export default function PlanCatalog({ api, user }) {
     }
   }
 
+  const registrationEmailSent = Boolean(paymentSuccess?.email && paymentSuccess.detail?.toLowerCase().includes('registration link'))
   const priceForCycle = (plan) => cycle === 'YEARLY' ? plan.yearly_price : plan.monthly_price
   return <section className="public-plans plan-catalog">
     <header className="plan-page-heading"><span>PLANS FOR YOUR ORGANIZATION</span><h1>Choose a plan built for your team</h1><p>Compare capacity, features, and billing. Your plan details are loaded from the live catalog.</p></header>
@@ -231,6 +234,18 @@ export default function PlanCatalog({ api, user }) {
           </div>
           <div className="plan-modal-actions"><button type="button" onClick={() => setEnterpriseOpen(false)}>Cancel</button><button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Submit inquiry'}</button></div>
         </form>
+      </section>
+    </div>}
+
+    {paymentSuccess && <div className="plan-modal-backdrop payment-success-backdrop">
+      <section className="payment-success-modal" role="dialog" aria-modal="true" aria-labelledby="payment-success-title" aria-describedby="payment-success-detail">
+        <button type="button" className="plan-modal-close payment-success-close" aria-label="Close payment confirmation" onClick={() => setPaymentSuccess(null)}>×</button>
+        <span className="payment-success-mark" aria-hidden="true">✓</span>
+        <p className="payment-success-eyebrow">PAYMENT CONFIRMED</p>
+        <h2 id="payment-success-title">Thank you!</h2>
+        <p id="payment-success-detail" className="payment-success-detail">{registrationEmailSent ? 'Your payment was successful. We’ve sent a one-time organization registration link to the email address below.' : paymentSuccess.detail || 'Your payment was confirmed.'}</p>
+        {registrationEmailSent && <p className="payment-success-email">Check your inbox for the registration link. If it is missing, check your spam folder.<strong>{paymentSuccess.email}</strong></p>}
+        <button type="button" className="payment-success-continue" onClick={() => setPaymentSuccess(null)}>Continue</button>
       </section>
     </div>}
   </section>
