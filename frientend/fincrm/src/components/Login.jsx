@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { API_ROOT, readApiResponse } from '../api'
 import LandingPage from './LandingPage'
 import PrivacyPolicy from './PrivacyPolicy'
+import PublicInfoPage from './PublicInfoPage'
+import PublicSiteFooter from './PublicSiteFooter'
 import WebsiteIntro from './WebsiteIntro'
-import BrandFooter from './BrandFooter'
 import logoUrl from '../assets/logo.jpg'
 import './Login.css'
 
@@ -179,14 +180,13 @@ export default function Login({ onLogin }) {
       <img src={logoUrl} alt="" /><span><strong>AURON</strong> FIN CRM</span>
     </button>
       {registrationToken ? <p className="registration-link-label">Complete your registration</p> : <nav aria-label="Public navigation">
-        <button type="button" className={`public-nav-home${page === 'home' ? ' active' : ''}`} aria-current={page === 'home' ? 'page' : undefined} onClick={() => navigatePublicPage('home')}>Home</button>
-        <button type="button" className={`public-nav-plans${page === 'plans' ? ' active' : ''}`} aria-current={page === 'plans' ? 'page' : undefined} onClick={() => navigatePublicPage('plans')}>Plans</button>
+        {[['home', 'Home'], ['plans', 'Plans'], ['about', 'About us'], ['contact', 'Contact us'], ['user-manual', 'User manual']].map(([id, label]) => <button type="button" key={id} className={`public-nav-${id}${page === id ? ' active' : ''}`} aria-current={page === id ? 'page' : undefined} onClick={() => navigatePublicPage(id)}>{label}</button>)}
         <button type="button" className={`public-login-link${page === 'login' ? ' active' : ''}`} aria-label="Sign in" title="Sign in" onClick={() => navigatePublicPage('login')}><span className="public-avatar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg></span></button>
         <button type="button" className="public-theme-toggle" aria-label={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkTheme} title={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => setDarkTheme((current) => !current)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none">{darkTheme ? <><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></> : <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z" />}</svg></button>
       </nav>}
     </header>
 
-    {resetUid && resetToken ? <section className="public-auth"><h2>Reset password</h2><form onSubmit={submitReset}><p><label>New password<input type="password" autoComplete="new-password" minLength="8" required value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} /></label></p><button type="submit" disabled={busy}>{busy ? 'Resetting…' : 'Set new password'}</button></form>{error && <p role="alert">{error}</p>}{resetMessage && <p role="status">{resetMessage}</p>}</section> : page === 'home' || page === 'plans' ? <LandingPage onNavigate={navigatePublicPage} /> : page === 'privacy-policy' ? <PrivacyPolicy onNavigate={navigatePublicPage} /> : <section className="public-auth">
+    {resetUid && resetToken ? <section className="public-auth"><h2>Reset password</h2><form onSubmit={submitReset}><p><label>New password<input type="password" autoComplete="new-password" minLength="8" required value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} /></label></p><button type="submit" disabled={busy}>{busy ? 'Resetting…' : 'Set new password'}</button></form>{error && <p role="alert">{error}</p>}{resetMessage && <p role="status">{resetMessage}</p>}</section> : page === 'home' || page === 'plans' ? <LandingPage onNavigate={navigatePublicPage} /> : page === 'privacy-policy' ? <PrivacyPolicy onNavigate={navigatePublicPage} /> : ['about', 'contact', 'user-manual', 'faqs', 'terms'].includes(page) ? <PublicInfoPage page={page} onNavigate={navigatePublicPage} /> : <section className="public-auth">
       <h2>{registering ? 'Complete your organization registration' : 'Sign in to your account'}</h2>
       {!registering ? <form onSubmit={submit}>
         <p><label>Username <input autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></label></p>
@@ -200,7 +200,7 @@ export default function Login({ onLogin }) {
       {error && <p role="alert">{error}</p>}
       {forgotOpen && <div className="reset-confirm-backdrop"><section className="reset-confirm" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title"><h3 id="reset-confirm-title">Request a password reset?</h3><p>Enter the username and email on the same active account. We’ll send a secure link only when both match. Each link is valid for 12 hours, and you can request another after the 12-hour wait.</p><form onSubmit={requestReset}><label>Username<input autoComplete="username" required value={resetUsername} onChange={(event) => setResetUsername(event.target.value)} /></label><label>Registered email<input type="email" autoComplete="email" required value={resetEmail} onChange={(event) => setResetEmail(event.target.value)} /></label><div className="reset-confirm-actions"><button type="button" onClick={() => setForgotOpen(false)}>Cancel</button><button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button></div></form>{resetMessage && <p role="status">{resetMessage}</p>}{resetWait && <p role="alert">{resetWait}</p>}</section></div>}
     </section>}
-    {(page === 'login' || page === 'privacy-policy' || (resetUid && resetToken)) && <BrandFooter className="public-brand-footer" />}
+    {page !== 'home' && page !== 'plans' && <PublicSiteFooter onNavigate={navigatePublicPage} />}
     {websiteIntroVisible && page === 'home' && <WebsiteIntro onComplete={finishWebsiteIntro} />}
   </main>
 }

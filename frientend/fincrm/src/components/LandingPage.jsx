@@ -6,6 +6,7 @@ import reportsImage from '../assets/features/Reports.png'
 import assistantImage from '../assets/features/AI Assistent.png'
 import featuresImage from '../assets/features/key features.png'
 import PlanCatalog from './PlanCatalog'
+import PublicSiteFooter from './PublicSiteFooter'
 import './LandingPage.css'
 
 const features = [
@@ -177,13 +178,6 @@ export default function LandingPage({ onNavigate }) {
       <div><p className="landing-eyebrow">YOUR TEAM’S NEXT STEP STARTS HERE</p><h2>Make the whole customer journey easier to see.</h2></div>
       <div><button type="button" className="landing-primary" onClick={() => onNavigate('plans')}>View plans <span>↗</span></button><button type="button" className="landing-cta-login" onClick={() => onNavigate('login')}>Already have an account? Sign in</button></div>
     </section>
-    <footer className="landing-footer">
-      <div className="landing-footer-main">
-        <div className="landing-footer-brand"><img src={logoUrl} alt="" /><div><strong>AURON FIN CRM</strong><span>Customer and finance workflows, connected.</span></div></div>
-        <div className="landing-footer-contact"><h3>Get in touch</h3><a href="mailto:contact@alphaauron.com"><span>General enquiries</span><strong>contact@alphaauron.com</strong></a><a href="mailto:ceo@alphaauron.com"><span>Founder &amp; CEO — M Kishore Kumar Naik</span><strong>ceo@alphaauron.com</strong></a><a href="tel:+916303059843"><span>Mobile</span><strong>+91 63030 59843</strong></a></div>
-        <div className="landing-footer-address"><h3>Office</h3><address>28-39/6, First Floor, Punganur, 28th Block, Kothaindlu, Madanapalli Road, Chittoor District, Andhra Pradesh – 517247, India.</address><a href="https://alphaauron.com/" target="_blank" rel="noopener noreferrer">Visit Alpha Auron ↗</a></div>
-      </div>
-      <div className="landing-footer-bottom"><span>© {new Date().getFullYear()} Auron FIN CRM. All rights reserved.</span><span>Powered by <a href="https://alphaauron.com/" target="_blank" rel="noopener noreferrer">Alpha Auron</a></span><div><button type="button" onClick={() => onNavigate('plans')}>Plans</button><button type="button" onClick={() => onNavigate('login')}>Sign in</button><button type="button" onClick={() => onNavigate('privacy-policy')}>Privacy Policy</button></div></div>
-    </footer>
+    <PublicSiteFooter onNavigate={onNavigate} />
   </main>
 }
