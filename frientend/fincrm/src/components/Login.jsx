@@ -92,6 +92,7 @@ export default function Login({ onLogin }) {
     if (!pendingPublicScroll) return undefined
     const frame = window.requestAnimationFrame(() => {
       if (pendingPublicScroll === 'plans') document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      else if (pendingPublicScroll === 'demo-request') document.getElementById('demo-request')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       else window.scrollTo({ top: 0, behavior: 'smooth' })
       setPendingPublicScroll('')
     })
@@ -177,11 +178,12 @@ export default function Login({ onLogin }) {
     setRegistration((current) => ({ ...current, [key]: value }))
   }
   function navigatePublicPage(nextPage) {
-    setPage(nextPage)
+    const destination = nextPage === 'demo' ? 'home' : nextPage
+    setPage(destination)
     setRegistering(false)
     setMobileNavOpen(false)
     setError('')
-    setPendingPublicScroll(nextPage === 'plans' ? 'plans' : 'top')
+    setPendingPublicScroll(nextPage === 'plans' ? 'plans' : nextPage === 'demo' ? 'demo-request' : 'top')
   }
 
   return <main className={`public-layout${darkTheme ? ' theme-dark' : ''}`}>
@@ -190,7 +192,7 @@ export default function Login({ onLogin }) {
     </button>
       {!registrationToken && <button type="button" className="public-mobile-menu" aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileNavOpen} aria-controls="public-main-navigation" onClick={() => setMobileNavOpen((open) => !open)}><span /><span /><span /></button>}
       {registrationToken ? <p className="registration-link-label">Complete your registration</p> : <nav id="public-main-navigation" aria-label="Public navigation">
-        {[['home', 'Home'], ['plans', 'Plans'], ['about', 'About us'], ['contact', 'Contact us'], ['user-manual', 'User manual']].map(([id, label]) => <button type="button" key={id} className={`public-nav-${id}${page === id ? ' active' : ''}`} aria-current={page === id ? 'page' : undefined} onClick={() => navigatePublicPage(id)}>{label}</button>)}
+        {[['home', 'Home'], ['plans', 'Plans'], ['demo', 'Free demo'], ['about', 'About us'], ['contact', 'Contact us'], ['user-manual', 'User manual']].map(([id, label]) => <button type="button" key={id} className={`public-nav-${id}${page === id ? ' active' : ''}`} aria-current={page === id ? 'page' : undefined} onClick={() => navigatePublicPage(id)}>{label}</button>)}
         <button type="button" className={`public-login-link${page === 'login' ? ' active' : ''}`} aria-label="Sign in" title="Sign in" onClick={() => navigatePublicPage('login')}><span className="public-avatar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg></span></button>
         <button type="button" className="public-theme-toggle" aria-label={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkTheme} title={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => setDarkTheme((current) => !current)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none">{darkTheme ? <><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></> : <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z" />}</svg></button>
       </nav>}

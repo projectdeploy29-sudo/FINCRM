@@ -6,7 +6,8 @@ from django.conf import settings
 from django.utils import timezone
 from rest_framework import serializers
 from decimal import Decimal
-from subscriptions.models import Plan, Subscription, Payment, EnterpriseInquiry
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from subscriptions.models import Plan, Subscription, Payment, EnterpriseInquiry, DemoRequest
 from subscriptions.configuration import is_subscription_checkout_enabled
 from employes.models import Employee
 from accounts.models import Manager, TeamLead
@@ -151,6 +152,62 @@ class EnterpriseInquirySerializer(serializers.ModelSerializer):
 
     def validate_linkedin_url(self, value):
         return self._validate_http_url(value)
+
+    def create(self, validated_data):
+        validated_data.pop('fax', None)
+        return super().create(validated_data)
+
+
+class DemoRequestSerializer(serializers.ModelSerializer):
+    fax = serializers.CharField(required=False, allow_blank=True, write_only=True, max_length=200)
+
+    class Meta:
+        model = DemoRequest
+        fields = [
+            'id', 'organization_name', 'legal_name', 'website', 'first_name', 'last_name',
+            'username', 'email', 'phone', 'org_email', 'org_phone', 'city', 'state',
+            'timezone', 'currency', 'fax', 'status', 'organization', 'account_user',
+            'reviewed_by', 'reviewed_at', 'created_at',
+        ]
+        read_only_fields = [
+            'id', 'status', 'organization', 'account_user', 'reviewed_by', 'reviewed_at', 'created_at',
+        ]
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+    def validate_org_email(self, value):
+        return value.strip().lower()
+
+    def validate_username(self, value):
+        normalized = value.strip()
+        if get_user_model().objects.filter(username__iexact=normalized).exists():
+            raise serializers.ValidationError('This username is already in use. Choose another username.')
+        return normalized
+
+    def validate_phone(self, value):
+        return EnterpriseInquirySerializer.validate_phone(self, value)
+
+    def validate_org_phone(self, value):
+        if value:
+            return EnterpriseInquirySerializer.validate_phone(self, value)
+        return value
+
+    def validate_website(self, value):
+        return EnterpriseInquirySerializer._validate_http_url(value)
+
+    def validate_timezone(self, value):
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError, TypeError):
+            raise serializers.ValidationError('Choose a valid IANA timezone, such as Asia/Kolkata.')
+        return value
+
+    def validate_currency(self, value):
+        normalized = value.strip().upper()
+        if normalized not in {'INR', 'USD', 'AED', 'GBP'}:
+            raise serializers.ValidationError('Choose a supported currency: INR, USD, AED, or GBP.')
+        return normalized
 
     def create(self, validated_data):
         validated_data.pop('fax', None)

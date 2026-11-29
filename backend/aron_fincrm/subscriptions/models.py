@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class Plan(models.Model):
@@ -268,6 +269,51 @@ class EnterpriseInquiry(models.Model):
     class Meta:
         db_table = "subscriptions_enterpriseinquiry"
         ordering = ["-created_at"]
+
+
+class DemoRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        APPROVED = 'approved', 'Approved'
+        REJECTED = 'rejected', 'Rejected'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization_name = models.CharField(max_length=200)
+    legal_name = models.CharField(max_length=255, blank=True)
+    website = models.URLField(blank=True)
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150, blank=True)
+    username = models.CharField(max_length=150)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30)
+    org_email = models.EmailField(blank=True)
+    org_phone = models.CharField(max_length=30, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    state = models.CharField(max_length=100, blank=True)
+    timezone = models.CharField(max_length=50, default='Asia/Kolkata')
+    currency = models.CharField(max_length=3, default='INR')
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING, db_index=True)
+    organization = models.ForeignKey(
+        'organizations.organizations_organization', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='demo_requests',
+    )
+    account_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='approved_demo_requests',
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='reviewed_demo_requests',
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'subscriptions_demorequest'
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(Lower('email'), name='uniq_demo_request_email_ci'),
+        ]
 
 
 class RazorpayWebhookEvent(models.Model):

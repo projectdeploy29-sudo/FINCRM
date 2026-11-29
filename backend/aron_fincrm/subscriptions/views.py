@@ -6,18 +6,21 @@ import hmac
 from io import BytesIO
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Case, IntegerField, Q, Sum, Value, When
 from django.http import FileResponse
 from django.utils import timezone
+from django.utils.crypto import get_random_string
 from django.utils.html import escape
+from django.utils.text import slugify
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.permissions import IsAuthenticated
-from subscriptions.models import AIAssistantUsage, EnterpriseInquiry, Plan, Subscription, Payment, PlanCheckout, SubscriptionPlatformSettings
+from subscriptions.models import AIAssistantUsage, DemoRequest, EnterpriseInquiry, Plan, Subscription, Payment, PlanCheckout, SubscriptionPlatformSettings
 from subscriptions.configuration import is_subscription_checkout_enabled
 from subscriptions.serializers import (
     PlanSerializer,
@@ -27,6 +30,7 @@ from subscriptions.serializers import (
     PlanCheckoutVerificationSerializer,
     EnterpriseInquirySerializer,
     EnterpriseInquiryAdminSerializer,
+    DemoRequestSerializer,
     EnterprisePlanCreationSerializer,
     EnterprisePlanAdminSerializer,
     EnterprisePlanUpdateSerializer,
@@ -62,6 +66,8 @@ from subscriptions.webhooks import process_razorpay_event, WebhookProcessingErro
 from rest_framework.permissions import BasePermission
 from subscriptions.models import RazorpayWebhookEvent
 from subscriptions.payment_documents import build_payment_receipt, build_test_gst_invoice
+from organizations.models import organizations_organization
+from permitions.models import Role
 
 
 class PlanListView(generics.ListAPIView):
@@ -455,6 +461,40 @@ class EnterpriseInquiryView(APIView):
         return Response(response, status=status.HTTP_201_CREATED)
 
 
+class DemoRequestCreateView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'demo_request'
+
+    def post(self, request):
+        email = str(request.data.get('email', '')).strip()
+        if email and DemoRequest.objects.filter(email__iexact=email).exists():
+            return Response(
+                {'detail': 'A demo has already been booked with this email address.'},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        serializer = DemoRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if serializer.validated_data.get('fax', '').strip():
+            return Response(
+                {'detail': 'Your demo request was received. Our team will contact you soon.'},
+                status=status.HTTP_201_CREATED,
+            )
+        try:
+            with transaction.atomic():
+                serializer.save()
+        except IntegrityError:
+            return Response(
+                {'detail': 'A demo has already been booked with this email address.'},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return Response(
+            {'detail': 'Your demo request is in. Our team will contact you using the details you provided to activate your demo.'},
+            status=status.HTTP_201_CREATED,
+        )
+
+
 class EnterpriseCheckoutDetailsView(APIView):
     permission_classes = [AllowAny]
 
@@ -629,6 +669,181 @@ class PaymentDocumentDownloadView(APIView):
 class IsFinCRMAdministrator(BasePermission):
     def has_permission(self, request, view):
         return bool(request.user and request.user.is_authenticated and request.user.is_superuser)
+
+
+class DemoRequestManagementView(APIView):
+    permission_classes = [IsFinCRMAdministrator]
+
+    def get(self, request):
+        requests = DemoRequest.objects.select_related(
+            'organization', 'account_user', 'reviewed_by',
+        ).order_by('-created_at')
+        return Response({'requests': DemoRequestSerializer(requests, many=True).data})
+
+    def post(self, request, request_id=None):
+        decision = request.data.get('decision')
+        if decision not in {'accept', 'reject'}:
+            return Response({'detail': 'Choose accept or reject.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            with transaction.atomic():
+                demo = DemoRequest.objects.select_for_update().get(pk=request_id)
+                if demo.status != DemoRequest.Status.PENDING:
+                    return Response(
+                        {'detail': 'This demo request has already been reviewed.'},
+                        status=status.HTTP_409_CONFLICT,
+                    )
+                if decision == 'reject':
+                    demo.status = DemoRequest.Status.REJECTED
+                    demo.reviewed_by = request.user
+                    demo.reviewed_at = timezone.now()
+                    demo.save(update_fields=['status', 'reviewed_by', 'reviewed_at'])
+                    return Response({'detail': 'The demo request was rejected.', 'request': DemoRequestSerializer(demo).data})
+
+                User = get_user_model()
+                username = demo.username
+                suffix = 2
+                while User.objects.filter(username__iexact=username).exists():
+                    suffix_text = str(suffix)
+                    username = f'{demo.username[:150 - len(suffix_text)]}{suffix_text}'
+                    suffix += 1
+
+                base_slug = slugify(demo.organization_name) or f'demo-{str(demo.pk)[:8]}'
+                org_slug = base_slug
+                suffix = 1
+                while organizations_organization.objects.filter(slug=org_slug).exists():
+                    org_slug = f'{base_slug}-{suffix}'
+                    suffix += 1
+                organization = organizations_organization.objects.create(
+                    name=demo.organization_name,
+                    legal_name=demo.legal_name,
+                    slug=org_slug,
+                    email=demo.org_email or demo.email,
+                    phone=demo.org_phone or demo.phone,
+                    website=demo.website,
+                    city=demo.city,
+                    state=demo.state,
+                    timezone=demo.timezone,
+                    currency=demo.currency,
+                )
+                temporary_password = get_random_string(
+                    20,
+                    allowed_chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$%&*_-+',
+                )
+                account = User.objects.create_user(
+                    username=username,
+                    email=demo.email,
+                    password=temporary_password,
+                    first_name=demo.first_name,
+                    last_name=demo.last_name,
+                    default_organization=organization,
+                    is_staff=False,
+                )
+                Role.objects.get_or_create(
+                    organization=organization,
+                    code='org_admin',
+                    defaults={
+                        'name': 'Organization Admin',
+                        'description': 'Full administrative control over this organization',
+                        'is_system_role': True,
+                    },
+                )
+
+                plan, _ = Plan.objects.get_or_create(
+                    code='demo-trial',
+                    defaults={
+                        'name': 'Demo Trial',
+                        'description': 'A 14-day Auron FIN CRM demo workspace.',
+                        'currency': 'INR',
+                        'monthly_price': None,
+                        'yearly_price': None,
+                        'max_employees': 2,
+                        'max_leads': 2,
+                        'daily_ai_tokens': 50,
+                        'features': {},
+                        'is_active': False,
+                    },
+                )
+                plan.name = 'Demo Trial'
+                plan.description = 'A 14-day Auron FIN CRM demo workspace.'
+                plan.currency = 'INR'
+                plan.monthly_price = None
+                plan.yearly_price = None
+                plan.max_employees = 2
+                plan.max_leads = 2
+                plan.daily_ai_tokens = 50
+                plan.features = {}
+                plan.is_active = False
+                plan.save(update_fields=[
+                    'name', 'description', 'currency', 'monthly_price', 'yearly_price',
+                    'max_employees', 'max_leads', 'daily_ai_tokens', 'features', 'is_active',
+                ])
+
+                now = timezone.now()
+                trial_end = now + timedelta(days=14)
+                Subscription.objects.create(
+                    organization=organization,
+                    plan=plan,
+                    Subscriptioncode='DEMO-' + uuid.uuid4().hex[:12].upper(),
+                    billing_cycle=Subscription.BillingCycle.MONTHLY,
+                    status=Subscription.Status.TRIALING,
+                    start_date=now,
+                    end_date=trial_end,
+                    next_billing_date=trial_end.date(),
+                )
+
+                login_url = settings.FRONTEND_URL
+                message = (
+                    f"Hello {demo.first_name},\n\n"
+                    "Your Auron FIN CRM demo workspace is ready.\n\n"
+                    f"Login: {login_url}\n"
+                    f"Username: {username}\n"
+                    f"Temporary password: {temporary_password}\n\n"
+                    "Please sign in and change this temporary password as soon as possible. "
+                    "Your 14-day demo includes up to 2 staff accounts, 2 leads, and 50 AI assistant tokens per day.\n\n"
+                    "Regards,\nAlpha Auron / Auron FIN CRM"
+                )
+                try:
+                    sent = send_mail(
+                        'Your Auron FIN CRM demo workspace is ready',
+                        message,
+                        settings.DEFAULT_FROM_EMAIL,
+                        [demo.email],
+                        fail_silently=False,
+                    )
+                except Exception as error:
+                    raise DemoWelcomeEmailError from error
+                if sent != 1:
+                    raise DemoWelcomeEmailError
+
+                demo.status = DemoRequest.Status.APPROVED
+                demo.username = username
+                demo.organization = organization
+                demo.account_user = account
+                demo.reviewed_by = request.user
+                demo.reviewed_at = now
+                demo.save(update_fields=[
+                    'username', 'status', 'organization', 'account_user', 'reviewed_by', 'reviewed_at',
+                ])
+        except DemoRequest.DoesNotExist:
+            return Response({'detail': 'The demo request was not found.'}, status=status.HTTP_404_NOT_FOUND)
+        except DemoWelcomeEmailError:
+            return Response(
+                {'detail': 'The demo account was not created because the login email could not be sent. Check email settings and try again.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        except IntegrityError:
+            return Response(
+                {'detail': 'The requested username or email is already assigned to another account.'},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return Response({
+            'detail': 'The demo account was created and login credentials were emailed.',
+            'request': DemoRequestSerializer(demo).data,
+        })
+
+
+class DemoWelcomeEmailError(Exception):
+    pass
 
 
 class SubscriptionPlanManagementView(APIView):

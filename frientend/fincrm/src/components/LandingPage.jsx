@@ -6,6 +6,7 @@ import reportsImage from '../assets/features/Reports.png'
 import assistantImage from '../assets/features/AI Assistent.png'
 import featuresImage from '../assets/features/key features.png'
 import PlanCatalog from './PlanCatalog'
+import DemoRequestForm from './DemoRequestForm'
 import PublicSiteFooter from './PublicSiteFooter'
 import './LandingPage.css'
 
@@ -114,6 +115,7 @@ export default function LandingPage({ onNavigate }) {
         <p className="landing-lede">Auron FIN CRM helps your team manage leads, customer follow-ups, repayment activity, and performance from one organized workspace.</p>
         <div className="landing-hero-actions">
           <button type="button" className="landing-primary" onClick={() => onNavigate('plans')}>Explore plans <span>↗</span></button>
+          <button type="button" className="landing-secondary" onClick={() => onNavigate('demo')}>Request a free demo</button>
           <button type="button" className="landing-secondary" onClick={() => onNavigate('login')}>Sign in to Auron FIN CRM</button>
         </div>
         <div className="landing-trust-line"><span><CheckIcon /> Clear ownership</span><i /><span><CheckIcon /> Practical follow-ups</span><i /><span><CheckIcon /> Useful reporting</span></div>
@@ -173,6 +175,8 @@ export default function LandingPage({ onNavigate }) {
       </div>
       <PlanCatalog />
     </section>
+
+    <DemoRequestForm />
 
     <section className="landing-bottom-cta">
       <div><p className="landing-eyebrow">YOUR TEAM’S NEXT STEP STARTS HERE</p><h2>Make the whole customer journey easier to see.</h2></div>
