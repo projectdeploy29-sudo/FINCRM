@@ -79,12 +79,41 @@ export default function AIAssistant({ api, roleName }) {
   const [open, setOpen] = useState(false)
   const [question, setQuestion] = useState('')
   const [busy, setBusy] = useState(false)
+  const [compact, setCompact] = useState(false)
   const [messages, setMessages] = useState(() => [greeting(roleName)])
   const endRef = useRef(null)
+  const launcherRef = useRef(null)
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    if (open) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [messages, open])
+
+  useEffect(() => {
+    let previousY = window.scrollY
+    let frame = 0
+    const update = () => {
+      window.cancelAnimationFrame(frame)
+      frame = window.requestAnimationFrame(() => {
+        const currentY = window.scrollY
+        if (currentY > previousY + 2 && currentY > 120) setCompact(true)
+        else if (currentY < previousY - 2 || currentY <= 120) setCompact(false)
+        previousY = currentY
+      })
+    }
+    window.addEventListener('scroll', update, { passive: true })
+    return () => { window.cancelAnimationFrame(frame); window.removeEventListener('scroll', update) }
+  }, [])
+
+  useEffect(() => {
+    if (!open) return undefined
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      window.requestAnimationFrame(() => launcherRef.current?.focus())
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [open])
 
   async function sendQuestion(event) {
     event.preventDefault()
@@ -107,11 +136,11 @@ export default function AIAssistant({ api, roleName }) {
     }
   }
 
-  return <div className="ai-assistant">
-    {open && <section className="ai-panel" aria-label="AI assistant chat">
+  return <div className={`ai-assistant${compact ? ' is-compact' : ''}${open ? ' is-open' : ''}`}>
+    <section className={`ai-panel${open ? ' is-open' : ''}`} role="dialog" aria-label="AI assistant chat" aria-hidden={!open} inert={!open}>
       <header className="ai-panel-header">
         <div><span className="ai-status-dot" /><div><strong>CRM Assistant</strong><small>Answers use your authorized records</small></div></div>
-        <button type="button" className="ai-close" aria-label="Close assistant" onClick={() => setOpen(false)}>×</button>
+        <button type="button" className="ai-close" aria-label="Close assistant" onClick={() => { setOpen(false); window.requestAnimationFrame(() => launcherRef.current?.focus()) }}>×</button>
       </header>
       <div className="ai-messages" role="log" aria-live="polite" aria-relevant="additions">
         {messages.map((message, index) => <div key={`${message.role}-${index}`} className={`ai-message ai-message-${message.role}`}>
@@ -139,8 +168,9 @@ export default function AIAssistant({ api, roleName }) {
         />
         <button type="submit" disabled={busy || !question.trim()} aria-label="Send question">Send</button>
       </form>
-    </section>}
+    </section>
     <button
+      ref={launcherRef}
       type="button"
       className="ai-launcher"
       aria-expanded={open}

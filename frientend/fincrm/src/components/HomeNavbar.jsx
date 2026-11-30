@@ -15,8 +15,8 @@ function DemoButton({ onClick }) {
   return <button type="button" className="home-demo-button" onClick={onClick}>Request free demo <span aria-hidden="true">↗</span></button>
 }
 
-export default function HomeNavbar({ onNavigate, theme, onToggleTheme }) {
-  const [active, setActive] = useState('home')
+export default function HomeNavbar({ onNavigate, theme, onToggleTheme, currentPage = 'home' }) {
+  const [active, setActive] = useState(currentPage)
   const [compact, setCompact] = useState(false)
   const [progress, setProgress] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -31,7 +31,8 @@ export default function HomeNavbar({ onNavigate, theme, onToggleTheme }) {
     const measure = () => {
       const activeButton = linkRefs.current.get(active)
       const nav = navRef.current
-      if (!activeButton || !nav) return
+      if (!nav) return
+      if (!activeButton) { setPill({ left: 0, width: 0 }); return }
       const buttonRect = activeButton.getBoundingClientRect()
       const navRect = nav.getBoundingClientRect()
       setPill({ left: buttonRect.left - navRect.left, width: buttonRect.width })
@@ -62,6 +63,10 @@ export default function HomeNavbar({ onNavigate, theme, onToggleTheme }) {
   }, [])
 
   useEffect(() => {
+    if (currentPage !== 'home') {
+      setActive(links.some(([id]) => id === currentPage) ? currentPage : '')
+      return undefined
+    }
     if (!('IntersectionObserver' in window)) return undefined
     let observer
     const attach = () => {
@@ -81,7 +86,7 @@ export default function HomeNavbar({ onNavigate, theme, onToggleTheme }) {
     const mutation = new MutationObserver(() => { if (attach()) mutation.disconnect() })
     mutation.observe(content, { childList: true, subtree: true })
     return () => { observer?.disconnect(); mutation.disconnect() }
-  }, [])
+  }, [currentPage])
 
   useEffect(() => {
     if (!menuOpen) return undefined

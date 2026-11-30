@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { withDateRange } from '../dateRange'
 import CountUp from './CountUp'
 import LoadingSkeleton from './LoadingSkeleton'
+import { PageHeader, StatCard } from './ui'
 
 const chartColors = ['#ec303b', '#263555', '#647899', '#15916f', '#a9b3c3']
 const money = (value) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(value || 0))
@@ -65,8 +66,8 @@ export default function ReportPage({ api, dateRange, onDrillDown }) {
     return () => { active = false }
   }, [api, dateRange, requestKey])
   const open = (title, kind, filter = {}) => onDrillDown({ title, kind, filter })
-  const metric = (title, value, drill) => <button type="button" className="metric-card drill-metric" key={title} onClick={drill}><span>{title}</span><strong><CountUp value={value} /></strong></button>
-  return <section className="page"><h2>Report</h2><p>Activity and revenue across the work you can access.</p>
+  const metric = (title, value, drill) => <StatCard label={title} key={title} onClick={drill}><CountUp value={value} /></StatCard>
+  return <section className="page"><PageHeader title="Report" subtitle="Activity and revenue across the work you can access." />
     {error && <p role="alert">{error} <button type="button" onClick={() => { setError(''); setRequestKey((current) => current + 1) }}>Try again</button></p>}
     {!data && !error && <LoadingSkeleton label="Loading report" />}
     {data && <>

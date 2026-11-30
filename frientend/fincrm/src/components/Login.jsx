@@ -204,6 +204,7 @@ export default function Login({ onLogin }) {
   }
 
   const route = resetUid && resetToken ? 'login' : page
+  const useSharedChrome = !(registrationToken || (resetUid && resetToken))
   let pageContent
   if (route === 'home') pageContent = <LandingPage onNavigate={navigatePublicPage} />
   else if (route === 'plans') pageContent = <PlanCatalog onNavigate={navigatePublicPage} />
@@ -227,9 +228,8 @@ export default function Login({ onLogin }) {
     </section>
 
   return <div className={`public-layout${theme === 'dark' ? ' theme-dark' : ''}`} data-theme={theme}>
-    {page!=='home'&&<ScrollProgress />}
-    {/* Home chrome stays isolated here. To migrate another public page later, widen this page check and reuse these components with its existing navigation handler. */}
-    {page==='home' ? <Suspense fallback={null}><HomeNavbar onNavigate={navigatePublicPage} theme={theme} onToggleTheme={toggleTheme}/></Suspense> : <>
+    {!useSharedChrome&&<ScrollProgress />}
+    {useSharedChrome ? <Suspense fallback={null}><HomeNavbar onNavigate={navigatePublicPage} theme={theme} onToggleTheme={toggleTheme} currentPage={page}/></Suspense> : <>
     <a className="public-skip-link" href="#public-main">Skip to content</a>
     <header className={`public-header${mobileNavOpen ? ' public-menu-open' : ''}`}><button type="button" className="public-brand" onClick={() => { if (registrationToken) { setPage('login'); setError(''); return } navigatePublicPage('home') }} aria-label="Auron FIN CRM home">
       <img src={logoUrl} alt="" /><span><strong>AURON</strong> FIN CRM</span>
@@ -249,7 +249,7 @@ export default function Login({ onLogin }) {
         {resetUid && resetToken ? <section className="public-auth"><h2>Reset password</h2><form onSubmit={submitReset}><p><label>New password<input type="password" autoComplete="new-password" minLength="8" required value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} /></label></p><button type="submit" disabled={busy}>{busy ? 'Resetting…' : 'Set new password'}</button></form>{error && <p role="alert">{error}</p>}{resetMessage && <p role="status">{resetMessage}</p>}</section> : pageContent}
       </Suspense>
     </div>
-    {page==='home' ? <Suspense fallback={null}><HomeFooter onNavigate={navigatePublicPage}/></Suspense> : <PublicSiteFooter onNavigate={navigatePublicPage} />}
+    {useSharedChrome ? <Suspense fallback={null}><HomeFooter onNavigate={navigatePublicPage}/></Suspense> : <PublicSiteFooter onNavigate={navigatePublicPage} />}
     {websiteIntroVisible && page === 'home' && <WebsiteIntro onComplete={finishWebsiteIntro} />}
   </div>
 }

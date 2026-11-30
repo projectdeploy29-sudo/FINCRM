@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import logoUrl from '../assets/logo.jpg'
 import BrandFooter from './BrandFooter'
 
@@ -65,13 +65,38 @@ function NavIcon({ name }) {
   return <svg className="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconShapes[name] || iconShapes.grid}</svg>
 }
 
-export default function AppShell({ user, modules, activeModule, dateRange, onDateRangeChange, onNavigate, onRoleChange, onSignOut, children }) {
+function ThemeGlyph({ theme }) {
+  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">{theme === 'dark' ? <><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></> : <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"/>}</svg>
+}
+
+function SearchGlyph() {
+  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.5 4.5"/></svg>
+}
+
+function MenuGlyph() {
+  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+}
+
+export default function AppShell({ user, modules, activeModule, dateRange, onDateRangeChange, onNavigate, onRoleChange, onSignOut, children, theme = 'light', onToggleTheme = () => {} }) {
   const recordsMenuRef = useRef(null)
+  const navScrollRef = useRef(null)
+  const sidebarRef = useRef(null)
+  const menuToggleRef = useRef(null)
+  const commandTriggerRef = useRef(null)
+  const commandInputRef = useRef(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [recordsOpen, setRecordsOpen] = useState(false)
+  const [activePill, setActivePill] = useState({ top: 0, height: 0 })
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [userMenuAnchor, setUserMenuAnchor] = useState('sidebar')
+  const [commandOpen, setCommandOpen] = useState(false)
+  const [commandQuery, setCommandQuery] = useState('')
+  const [commandIndex, setCommandIndex] = useState(0)
   const roleChoices = user?.available_roles || []
   const roleLevel = user?.role?.hierarchy_level || 0
   const isLeadPortal = user?.role?.code === 'lead_portal'
-  const showDateFilter = !isLeadPortal && ['dashboard', 'pipeline', 'reports'].includes(activeModule)
+  const showDateFilter = !isLeadPortal && ['pipeline', 'reports'].includes(activeModule)
   const available = new Set(modules.map((module) => module.id))
   const coreItems = navItems.filter(([id]) => {
     if (isLeadPortal) return id === 'dashboard' || id === 'settings'
@@ -83,79 +108,199 @@ export default function AppShell({ user, modules, activeModule, dateRange, onDat
   const records = isLeadPortal ? [] : recordItems.filter(([id]) => available.has(id))
   const roleLabel = user?.role?.name || (isLeadPortal ? 'Lead portal' : 'Workspace member')
   const activeLabel = [...navItems, ...recordItems].find(([id]) => id === activeModule)?.[1] || 'Workspace'
+  const userName = user?.user?.username || user?.username || user?.user?.first_name || 'User'
+  const initials = userName.slice(0, 1).toUpperCase()
+  const roleChip = roleLevel >= 90 ? 'ADMIN' : roleLevel >= 70 ? 'TEAM' : roleLevel >= 30 ? 'STAFF' : 'LEAD'
   const quickItems = [['dashboard', 'Dashboard'], ['today', 'Today'], ['reports', 'Report'], ['settings', 'Profile']]
+  const commandItems = [...coreItems, ...records].map(([id, label]) => ({ id, label }))
+  const filteredCommands = commandItems.filter((item) => item.label.toLowerCase().includes(commandQuery.trim().toLowerCase()))
+
   function navigate(id) {
-    if (window.matchMedia('(max-width: 780px)').matches) window.scrollTo(0, 0)
+    if (window.matchMedia('(max-width: 1023px)').matches) window.scrollTo(0, 0)
     onNavigate(id)
     setMobileMenuOpen(false)
-    if (recordsMenuRef.current) recordsMenuRef.current.open = false
+    setUserMenuOpen(false)
+    setCommandOpen(false)
+    setCommandQuery('')
+    if (window.matchMedia('(max-width: 1023px)').matches) window.requestAnimationFrame(() => menuToggleRef.current?.focus())
   }
+
+  function openUserMenu(anchor) {
+    setUserMenuAnchor(anchor)
+    setUserMenuOpen((open) => userMenuAnchor === anchor ? !open : true)
+  }
+
+  function renderUserMenu(anchor) {
+    if (!userMenuOpen || userMenuAnchor !== anchor) return null
+    return <div className="app-user-menu" role="menu" aria-label="Account menu">
+      <div className="app-user-menu-heading"><span className="app-user-avatar">{initials}</span><span><strong>{userName}</strong><small>{roleLabel}</small></span></div>
+      <button type="button" role="menuitem" onClick={() => navigate('settings')}><span aria-hidden="true">◉</span>Profile & settings</button>
+      <button type="button" role="menuitem" onClick={() => { setUserMenuOpen(false); onToggleTheme() }}><ThemeGlyph theme={theme}/>{theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}</button>
+      <button type="button" role="menuitem" className="is-danger" onClick={() => { setUserMenuOpen(false); onSignOut() }}><span aria-hidden="true">↗</span>Sign out</button>
+    </div>
+  }
+
+  function renderNavItem([id, label]) {
+    const active = activeModule === id
+    return <button type="button" key={id} title={sidebarCollapsed ? label : undefined} aria-label={sidebarCollapsed ? label : undefined} className={`app-nav-item${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined} onClick={() => navigate(id)}>
+      <span className="nav-icon" aria-hidden="true"><NavIcon name={coreIcons[id]}/></span><span className="nav-item-label">{label}</span>
+    </button>
+  }
+
+  function renderSection(title, ids) {
+    const items = ids.map((id) => coreItems.find((item) => item[0] === id)).filter(Boolean)
+    if (!items.length) return null
+    return <div className="sidebar-nav-section" key={title}>
+      <div className="sidebar-section-label">{title}</div>
+      {items.map(renderNavItem)}
+    </div>
+  }
+
+  function updateActivePill() {
+    const nav = navScrollRef.current
+    const activeItem = nav?.querySelector('[aria-current="page"]')
+    if (!nav || !activeItem) { setActivePill({ top: 0, height: 0 }); return }
+    const navRect = nav.getBoundingClientRect()
+    const activeRect = activeItem.getBoundingClientRect()
+    setActivePill({ top: activeRect.top - navRect.top + nav.scrollTop, height: activeRect.height })
+  }
+
+  useLayoutEffect(() => {
+    updateActivePill()
+    const nav = navScrollRef.current
+    if (!nav) return undefined
+    window.addEventListener('resize', updateActivePill)
+    return () => window.removeEventListener('resize', updateActivePill)
+  }, [activeModule, recordsOpen, sidebarCollapsed, records.length])
+
   useEffect(() => {
-    const closeRecordsMenu = (event) => {
-      if (recordsMenuRef.current && !recordsMenuRef.current.contains(event.target)) recordsMenuRef.current.open = false
+    if (records.some(([id]) => id === activeModule)) setRecordsOpen(true)
+  }, [activeModule])
+
+  useEffect(() => {
+    const closeMenus = (event) => {
+      if (recordsMenuRef.current && !recordsMenuRef.current.contains(event.target)) setRecordsOpen(false)
+      if (!event.target.closest?.('.sidebar-bottom, .topbar-user-wrap')) setUserMenuOpen(false)
     }
-    document.addEventListener('pointerdown', closeRecordsMenu)
-    return () => document.removeEventListener('pointerdown', closeRecordsMenu)
+    document.addEventListener('pointerdown', closeMenus)
+    return () => document.removeEventListener('pointerdown', closeMenus)
   }, [])
+
   useEffect(() => {
-    if (!mobileMenuOpen) return undefined
-    const closeOnEscape = (event) => { if (event.key === 'Escape') setMobileMenuOpen(false) }
+    const openCommandPalette = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setCommandOpen(true)
+      }
+    }
+    window.addEventListener('keydown', openCommandPalette)
+    return () => window.removeEventListener('keydown', openCommandPalette)
+  }, [])
+
+  useEffect(() => {
+    if (!commandOpen && !mobileMenuOpen) return undefined
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', closeOnEscape)
+    const frame = window.requestAnimationFrame(() => {
+      if (commandOpen) commandInputRef.current?.focus()
+      else sidebarRef.current?.querySelector('button:not([disabled]), [href], select')?.focus()
+    })
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        if (commandOpen) {
+          setCommandOpen(false)
+          setCommandQuery('')
+          window.requestAnimationFrame(() => commandTriggerRef.current?.focus())
+        }
+        if (mobileMenuOpen) {
+          setMobileMenuOpen(false)
+          window.requestAnimationFrame(() => menuToggleRef.current?.focus())
+        }
+        return
+      }
+      if (event.key !== 'Tab') return
+      const container = commandOpen ? document.querySelector('.command-palette') : sidebarRef.current
+      if (!container) return
+      const focusable = [...container.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [href]')].filter((item) => item.offsetParent !== null && getComputedStyle(item).visibility !== 'hidden' && !item.closest('[aria-hidden="true"]'))
+      if (!focusable.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
     }
-  }, [mobileMenuOpen])
-  return <main className={`app-layout${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
-    <button type="button" className="mobile-menu-backdrop" aria-label="Close menu" tabIndex={mobileMenuOpen ? 0 : -1} onClick={() => setMobileMenuOpen(false)} />
-    <aside id="mobile-primary-menu" className={`app-sidebar${mobileMenuOpen ? ' is-mobile-open' : ''}`}>
-      <div className="mobile-drawer-heading"><span>Workspace menu</span><button type="button" aria-label="Close menu" onClick={() => setMobileMenuOpen(false)}>×</button></div>
-      <button type="button" className="brand-lockup" onClick={() => navigate('dashboard')} aria-label="Go to dashboard">
-        <img src={logoUrl} alt="" />
-        <span><strong>AURON</strong> FIN CRM</span>
-      </button>
-      <p className="org-name">{user?.organization?.name || 'Finance CRM'}</p>
-      <div className="sidebar-role"><span>{roleLabel}</span><b>{roleLevel >= 90 ? 'Admin' : roleLevel >= 70 ? 'Team' : roleLevel >= 30 ? 'Staff' : 'Lead'}</b></div>
-      {roleChoices.length > 1 && <label className="role-picker">Role<select value={user?.role?.code || ''} onChange={(event) => onRoleChange(event.target.value)}>
-        {roleChoices.map((role) => <option key={role.code} value={role.code}>{role.name}</option>)}
-      </select></label>}
-      <nav aria-label="Main navigation" className="main-nav">
-        {coreItems.slice(0, 1).map(([id, label]) => <button type="button" key={id} className={activeModule === id ? 'active' : ''} aria-current={activeModule === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true"><NavIcon name={coreIcons[id]} /></span><span>{label}</span></button>)}
-        {records.length > 0 && <details ref={recordsMenuRef} className={`records-nav${records.some(([id]) => id === activeModule) ? ' has-active' : ''}`}>
-          <summary><span className="nav-icon" aria-hidden="true"><NavIcon name="grid" /></span><span>Records</span></summary>
-          <div className="records-nav-menu">{records.map(([id, label]) => <button type="button" key={id} className={activeModule === id ? 'active' : ''} aria-current={activeModule === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="record-nav-icon" aria-hidden="true"><NavIcon name={recordIcons[id]} /></span><span>{label}</span></button>)}</div>
-        </details>}
-        {coreItems.slice(1).map(([id, label]) => <button type="button" key={id} className={activeModule === id ? 'active' : ''} aria-current={activeModule === id ? 'page' : undefined} onClick={() => navigate(id)}><span className="nav-icon" aria-hidden="true"><NavIcon name={coreIcons[id]} /></span><span>{label}</span></button>)}
-      </nav>
-      <div className="sidebar-bottom">
-        <button type="button" className="profile-settings-button" onClick={() => navigate('settings')} aria-label="Open settings">
-          <span className="profile-avatar">{(user?.user?.username || user?.username || 'U').slice(0, 1).toUpperCase()}</span>
-          <span className="profile-copy"><strong>{user?.user?.username || user?.username || 'User'}</strong><span>{user?.role?.name || 'Member'}</span></span>
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [commandOpen, mobileMenuOpen])
+
+  useEffect(() => {
+    const closeMobileDrawerOnDesktop = () => {
+      if (!window.matchMedia('(max-width: 1023px)').matches) setMobileMenuOpen(false)
+    }
+    window.addEventListener('resize', closeMobileDrawerOnDesktop)
+    return () => window.removeEventListener('resize', closeMobileDrawerOnDesktop)
+  }, [])
+
+  return <main className={`app-layout${mobileMenuOpen ? ' mobile-menu-open' : ''}${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`} data-theme={theme}>
+    <button type="button" className="mobile-menu-backdrop" aria-label="Close menu" aria-hidden={!mobileMenuOpen} tabIndex={mobileMenuOpen ? 0 : -1} onClick={() => { setMobileMenuOpen(false); window.requestAnimationFrame(() => menuToggleRef.current?.focus()) }}/>
+    <aside ref={sidebarRef} id="mobile-primary-menu" className={`app-sidebar${mobileMenuOpen ? ' is-mobile-open' : ''}`} aria-label="Workspace sidebar">
+      <div className="sidebar-brand-row">
+        <button type="button" className="brand-lockup" onClick={() => navigate('dashboard')} aria-label="Go to dashboard" title="Auron FIN CRM">
+          <img src={logoUrl} alt=""/><span><strong>AURON</strong> FIN CRM</span>
         </button>
-        <button type="button" className="signout-button" onClick={onSignOut} aria-label="Sign out" title="Sign out">↗</button>
+        <button type="button" className="sidebar-collapse-button" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={sidebarCollapsed} onClick={() => setSidebarCollapsed((value) => !value)}>{sidebarCollapsed ? '›' : '‹'}</button>
+      </div>
+      <div className="mobile-drawer-heading"><span>Workspace menu</span><button type="button" aria-label="Close menu" onClick={() => { setMobileMenuOpen(false); window.requestAnimationFrame(() => menuToggleRef.current?.focus()) }}>×</button></div>
+      <div className="sidebar-org-card" title={user?.organization?.name || 'Finance CRM'}><span className="sidebar-org-avatar">{(user?.organization?.name || 'F').slice(0,1).toUpperCase()}</span><span className="sidebar-org-copy"><small>WORKSPACE</small><strong>{user?.organization?.name || 'Finance CRM'}</strong><span>{roleLabel}</span></span><b className="sidebar-role-chip">{roleChip}</b></div>
+      {roleChoices.length > 1 && <label className="role-picker"><span className="role-picker-label">Switch role</span><select value={user?.role?.code || ''} onChange={(event) => onRoleChange(event.target.value)}>{roleChoices.map((role) => <option key={role.code} value={role.code}>{role.name}</option>)}</select></label>}
+      <div className="sidebar-nav-region">
+        <nav ref={navScrollRef} aria-label="Main navigation" className="main-nav">
+          <span className={`sidebar-active-pill${activePill.height ? ' is-visible' : ''}`} aria-hidden="true" style={{top:activePill.top,height:activePill.height}}/>
+          <div className="sidebar-nav-section"><div className="sidebar-section-label">Workspace</div>{coreItems.filter(([id]) => id === 'dashboard').map(renderNavItem)}
+          {records.length > 0 && <div ref={recordsMenuRef} className={`records-nav${records.some(([id]) => id === activeModule) ? ' has-active' : ''}${recordsOpen ? ' is-open' : ''}`}>
+            <button type="button" className="records-nav-toggle" aria-expanded={recordsOpen} aria-controls="records-submenu" title={sidebarCollapsed ? 'Records' : undefined} onClick={() => { if (sidebarCollapsed) { setSidebarCollapsed(false); setRecordsOpen(true) } else setRecordsOpen((open) => !open) }}><span className="nav-icon" aria-hidden="true"><NavIcon name="grid"/></span><span className="nav-item-label">Records</span><span className="records-chevron" aria-hidden="true">⌄</span></button>
+            <div className="records-nav-menu" id="records-submenu" aria-hidden={!recordsOpen} onTransitionEnd={updateActivePill}>{records.map(([id,label]) => <button type="button" key={id} className={`app-nav-item${activeModule === id ? ' active' : ''}`} aria-current={activeModule === id ? 'page' : undefined} tabIndex={recordsOpen ? 0 : -1} onClick={() => navigate(id)} title={sidebarCollapsed ? label : undefined}><span className="record-nav-icon" aria-hidden="true"><NavIcon name={recordIcons[id]}/></span><span className="nav-item-label">{label}</span></button>)}</div>
+          </div>}
+          {coreItems.filter(([id]) => id === 'tasks').map(renderNavItem)}</div>
+          {renderSection('Work', ['followups','today','pipeline','reports'])}
+          {renderSection('Account', ['settings','subscription','billing','plans'])}
+        </nav>
+        <span className="sidebar-scroll-fade sidebar-scroll-fade-top" aria-hidden="true"/><span className="sidebar-scroll-fade sidebar-scroll-fade-bottom" aria-hidden="true"/>
+      </div>
+      <div className="sidebar-bottom">
+        <button type="button" className="profile-settings-button" aria-expanded={userMenuOpen && userMenuAnchor === 'sidebar'} aria-haspopup="menu" title={sidebarCollapsed ? userName : undefined} onClick={() => openUserMenu('sidebar')}><span className="profile-avatar">{initials}</span><span className="profile-copy"><strong>{userName}</strong><span>{roleLabel}</span></span><MenuGlyph/></button>
+        {renderUserMenu('sidebar')}
       </div>
     </aside>
     <section className="app-content">
-      <header className="mobile-topbar">
-        <button type="button" className="mobile-menu-toggle" aria-label="Open menu" aria-expanded={mobileMenuOpen} aria-controls="mobile-primary-menu" onClick={() => setMobileMenuOpen(true)}><span /><span /><span /></button>
-        <div className="mobile-topbar-title"><span>AURON FIN CRM</span><strong>{activeLabel}</strong></div>
+      <header className="workspace-topbar">
+        <button ref={menuToggleRef} type="button" className="mobile-menu-toggle" aria-label="Open menu" aria-expanded={mobileMenuOpen} aria-controls="mobile-primary-menu" onClick={() => setMobileMenuOpen(true)}><span/><span/><span/></button>
+        <div className="workspace-breadcrumb"><span>Workspace</span><b aria-hidden="true">/</b><strong>{activeLabel}</strong></div>
+        <button ref={commandTriggerRef} type="button" className="command-trigger" aria-label="Search pages and navigation (Control or Command plus K)" onClick={() => { setCommandQuery(''); setCommandIndex(0); setCommandOpen(true) }}><SearchGlyph/><span>Search pages</span><kbd>⌘ K</kbd></button>
+        <div className="topbar-actions">
+          <button type="button" className="app-icon-button topbar-theme-toggle" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={onToggleTheme}><ThemeGlyph theme={theme}/></button>
+          <div className="topbar-user-wrap"><button type="button" className="topbar-user-button" aria-expanded={userMenuOpen && userMenuAnchor === 'topbar'} aria-haspopup="menu" onClick={() => openUserMenu('topbar')}><span className="profile-avatar">{initials}</span><span><strong>{userName}</strong><small>{roleLabel}</small></span><span className="topbar-user-chevron" aria-hidden="true">⌄</span></button>{renderUserMenu('topbar')}</div>
+        </div>
+        {showDateFilter && <div className="global-date-filter"><label htmlFor="global-date-preset">Date range</label><select id="global-date-preset" value={dateRange?.preset || 'today'} onChange={(event) => onDateRangeChange(event.target.value)}><option value="today">Today</option><option value="month">Month to date</option><option value="year">Year to date</option><option value="custom">Custom range</option></select>{dateRange?.preset === 'custom' && <><label htmlFor="global-date-start">From</label><input id="global-date-start" type="date" value={dateRange.start_date} onChange={(event) => onDateRangeChange('custom','start_date',event.target.value)}/><label htmlFor="global-date-end">To</label><input id="global-date-end" type="date" value={dateRange.end_date} min={dateRange.start_date || undefined} onChange={(event) => onDateRangeChange('custom','end_date',event.target.value)}/></>}</div>}
       </header>
-      {showDateFilter && <div className="global-date-filter"><label htmlFor="global-date-preset">Date range</label><select id="global-date-preset" value={dateRange?.preset || 'today'} onChange={(event) => onDateRangeChange(event.target.value)}>
-        <option value="today">Today</option><option value="month">Month to date</option><option value="year">Year to date</option><option value="custom">Custom range</option>
-      </select>
-      {dateRange?.preset === 'custom' && <><label htmlFor="global-date-start">From</label><input id="global-date-start" type="date" value={dateRange.start_date} onChange={(event) => onDateRangeChange('custom', 'start_date', event.target.value)} /><label htmlFor="global-date-end">To</label><input id="global-date-end" type="date" value={dateRange.end_date} min={dateRange.start_date || undefined} onChange={(event) => onDateRangeChange('custom', 'end_date', event.target.value)} /></>}
-      </div>}
-      {children}
-      <BrandFooter className="app-brand-footer" />
+      <div className="app-page-content">{children}</div>
+      <BrandFooter className="app-brand-footer"/>
     </section>
-    <nav className="mobile-bottom-nav" aria-label="Quick navigation">
-      {quickItems.map(([id, label]) => {
-        const enabled = id === 'dashboard' || id === 'settings' || coreItems.some(([itemId]) => itemId === id)
-        const active = id === 'settings' ? activeModule === 'settings' : activeModule === id
-        return <button type="button" key={id} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} disabled={!enabled} onClick={() => navigate(id)}><NavIcon name={id === 'settings' ? 'user' : coreIcons[id]} /><span>{label}</span></button>
-      })}
-    </nav>
+    <nav className="mobile-bottom-nav" aria-label="Quick navigation">{quickItems.map(([id,label]) => { const enabled = id === 'dashboard' || id === 'settings' || coreItems.some(([itemId]) => itemId === id); const active = id === 'settings' ? activeModule === 'settings' : activeModule === id; return <button type="button" key={id} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} disabled={!enabled} onClick={() => navigate(id)}><NavIcon name={id === 'settings' ? 'user' : coreIcons[id]}/><span>{label}</span></button> })}</nav>
+    {commandOpen && <div className="command-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setCommandOpen(false); setCommandQuery(''); commandTriggerRef.current?.focus() } }}>
+      <section className="command-palette" role="dialog" aria-modal="true" aria-label="Search workspace pages">
+        <div className="command-palette-search"><SearchGlyph/><input ref={commandInputRef} value={commandQuery} onChange={(event) => { setCommandQuery(event.target.value); setCommandIndex(0) }} onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' && filteredCommands.length) { event.preventDefault(); setCommandIndex((index) => (index + 1) % filteredCommands.length) }
+          else if (event.key === 'ArrowUp' && filteredCommands.length) { event.preventDefault(); setCommandIndex((index) => (index - 1 + filteredCommands.length) % filteredCommands.length) }
+          else if (event.key === 'Enter' && filteredCommands[commandIndex]) { event.preventDefault(); navigate(filteredCommands[commandIndex].id) }
+        }} placeholder="Search pages and navigation…" aria-label="Search pages and navigation"/><button type="button" aria-label="Close search" onClick={() => { setCommandOpen(false); setCommandQuery(''); commandTriggerRef.current?.focus() }}>×</button></div>
+        <div className="command-palette-results" role="listbox" aria-label="Matching pages">{filteredCommands.length ? filteredCommands.map((item,index) => <button type="button" role="option" aria-selected={commandIndex===index} className={commandIndex===index?'active':''} key={item.id} onMouseEnter={() => setCommandIndex(index)} onClick={() => navigate(item.id)}><span className="nav-icon"><NavIcon name={coreIcons[item.id] || recordIcons[item.id]}/></span><span>{item.label}</span><kbd>↵</kbd></button>) : <p>No matching pages</p>}</div>
+        <footer><span>Navigate</span><span><kbd>↑</kbd><kbd>↓</kbd> select</span><kbd>Esc</kbd> close</footer>
+      </section>
+    </div>}
   </main>
 }

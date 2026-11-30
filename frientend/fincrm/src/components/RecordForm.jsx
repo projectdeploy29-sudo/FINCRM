@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { unwrapList } from '../api'
 import useSidePanelEntrance from './useSidePanelEntrance'
+import { Button, FormField } from './ui'
 
 function optionLabel(item, field) {
   if (field.optionLabelField && item[field.optionLabelField]) {
@@ -120,11 +121,11 @@ export default function RecordForm({ fields, initial = {}, api, timezone = 'UTC'
   return <dialog ref={dialogRef} className={`side-panel-dialog record-form-side-panel${entered ? ' is-entered' : ''}`} aria-labelledby="record-form-title" onCancel={(event) => { event.preventDefault(); onCancel() }}>
     <div className="record-modal-header"><h3 id="record-form-title">{title}</h3><button type="button" className="modal-close" aria-label="Close form" onClick={onCancel} disabled={busy}>×</button></div>
     <form onSubmit={submit}>
-      {fields.filter((field) => !field.when || values[field.when.field] === field.when.value).map((field) => <p key={field.name}><label htmlFor={field.name}>{field.label || field.name.replaceAll('_', ' ')}{field.type === 'datetime-local' ? ` (${timezone})` : ''}{field.required ? ' *' : ''} {renderField(field)}</label>{field.helpText && <small className="field-help">{field.helpText}</small>}</p>)}
+      {fields.filter((field) => !field.when || values[field.when.field] === field.when.value).map((field) => <FormField as="p" key={field.name} id={field.name} label={`${field.label || field.name.replaceAll('_', ' ')}${field.type === 'datetime-local' ? ` (${timezone})` : ''}`} required={field.required} helpText={field.helpText}>{renderField(field)}</FormField>)}
       {error && <p role="alert">{error}</p>}
       <div className="record-form-actions">
-        <button type="button" onClick={onCancel} disabled={busy}>Cancel</button>
-        <button type="submit" disabled={busy}>{busy ? 'Saving…' : submitLabel}</button>
+        <Button variant="ghost" onClick={onCancel} disabled={busy}>Cancel</Button>
+        <Button type="submit" variant="primary" loading={busy}>{submitLabel}</Button>
       </div>
     </form>
   </dialog>

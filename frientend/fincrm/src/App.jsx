@@ -19,16 +19,25 @@ import SubscriptionPlanManagementPage from './components/SubscriptionPlanManagem
 import PostLoginLoading from './components/PostLoginLoading'
 import BrandFooter from './components/BrandFooter'
 import { getPresetDateRange } from './dateRange'
+import { PageHeader } from './components/ui'
 import logoUrl from './assets/logo.jpg'
 
 const PlanCatalog = lazy(() => import('./components/PlanCatalog'))
 
 const baseModules = ['dashboard','today','customers','leads','payments','employees','team-leads','managers','departments','teams','organization','plans','subscription','billing','hierarchy']
 
+function getInitialAppTheme() {
+  try {
+    const savedTheme = localStorage.getItem('fincrm_app_theme')
+    if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme
+  } catch { /* Use the workspace default if browser storage is unavailable. */ }
+  return 'light'
+}
+
 function FollowUpsPage({ modules, api, user }) {
   const [kind, setKind] = useState('customer-followups')
   const module = modules.find((item) => item.id === kind)
-  return <section className="page"><h2>Follow-ups</h2><p>Create and track customer and lead follow-ups.</p>
+  return <section className="page"><PageHeader title="Follow-ups" subtitle="Create and track customer and lead follow-ups." />
     <div className="tabs">{[['customer-followups','Customers'],['lead-followups','Leads']].map(([id,label]) => <button type="button" key={id} className={kind===id?'active':''} onClick={() => setKind(id)}>{label}</button>)}</div>
     {module && <ResourcePage key={kind} module={module} api={api} user={user} />}
   </section>
@@ -38,7 +47,7 @@ function PaymentsPage({ api, user }) {
   const [section, setSection] = useState('schedules')
   const sections = [['schedules','Repayment schedules'],['payments','Payments']]
   const selected = allModules.find((item) => item.id === section)
-  return <section className="page"><h2>Payments</h2><p>Review repayment schedules and track verified payments.</p>
+  return <section className="page"><PageHeader title="Payments" subtitle="Review repayment schedules and track verified payments." />
     <div className="tabs">{sections.map(([id,label]) => <button type="button" key={id} className={section===id?'active':''} onClick={() => setSection(id)}>{label}</button>)}</div>
     {selected && <ResourcePage key={section} module={selected} api={api} user={user} />}
   </section>
@@ -82,6 +91,7 @@ function PlatformAdminShell({ user, activeModule, onNavigate, onSignOut, childre
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem('fincrm_access') || '')
+  const [appTheme, setAppTheme] = useState(getInitialAppTheme)
   const [profile, setProfile] = useState(null)
   const [showPostLoginLoading, setShowPostLoginLoading] = useState(false)
   const [postLoginProfileReady, setPostLoginProfileReady] = useState(true)
@@ -89,6 +99,9 @@ export default function App() {
   const [activeModule, setActiveModule] = useState('dashboard')
   const [dateRange, setDateRange] = useState(() => getPresetDateRange('today'))
   const [drillTarget, setDrillTarget] = useState(null)
+  useEffect(() => {
+    try { localStorage.setItem('fincrm_app_theme', appTheme) } catch { /* Theme still applies for this session. */ }
+  }, [appTheme])
   const roleLevel = profile?.role?.hierarchy_level ?? parseJwt(token).hierarchy_level ?? 0
   const api = useMemo(() => createApi(token, () => {
     setToken(''); setProfile(null); localStorage.removeItem('fincrm_access'); localStorage.removeItem('fincrm_refresh')
@@ -157,6 +170,7 @@ export default function App() {
     setActiveRole(role)
     if (role) localStorage.setItem('fincrm_active_role', role)
   }
+  function toggleAppTheme() { setAppTheme((current) => current === 'dark' ? 'light' : 'dark') }
   async function signOut() {
     const refresh = localStorage.getItem('fincrm_refresh')
     if (refresh) await api.logout(refresh).catch(() => {})
@@ -183,8 +197,8 @@ export default function App() {
   </>
   function changeRole(code) { setActiveRole(code); localStorage.setItem('fincrm_active_role', code); setActiveModule('dashboard'); setDrillTarget(null) }
   return <>
-    <AppShell user={profile} modules={visibleModules} activeModule={activeModule} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onRoleChange={changeRole} onSignOut={signOut}>
-      <div className="page-transition" key={`${activeModule}-${activeRole}`}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : roleCode === 'lead_portal' ? <LeadPortalDashboard key={`lead-portal-${activeRole}`} api={api} /> : activeModule === 'enterprise-management' ? <EnterpriseManagementPage api={api} /> : activeModule === 'plans' ? <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark"/><p>Loading plans…</p></div>}><PlanCatalog api={api} user={profile?.user || profile} /></Suspense> : activeModule === 'pipeline' ? <PipelinePage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'reports' ? <ReportPage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'followups' ? <FollowUpsPage modules={visibleModules} api={api} user={profile} /> : activeModule === 'payments' ? <PaymentsPage api={api} user={profile} /> : active?.type === 'dashboard' ? <Dashboard key={`${profile?.role?.code || 'loading'}-${activeRole}`} api={api} user={profile} dateRange={dateRange} onNavigate={setActiveModule} onDrillDown={setDrillTarget} /> : active?.type === 'today' ? <TodayPage key={`${activeRole}-today`} api={api} /> : active && <ResourcePage key={active.id} module={active} api={api} user={profile} />}</div>
+    <AppShell user={profile} modules={visibleModules} activeModule={activeModule} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onRoleChange={changeRole} onSignOut={signOut} theme={appTheme} onToggleTheme={toggleAppTheme}>
+      <div className="page-transition" key={`${activeModule}-${activeRole}`}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : roleCode === 'lead_portal' ? <LeadPortalDashboard key={`lead-portal-${activeRole}`} api={api} /> : activeModule === 'enterprise-management' ? <EnterpriseManagementPage api={api} /> : activeModule === 'plans' ? <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark"/><p>Loading plans…</p></div>}><PlanCatalog api={api} user={profile?.user || profile} /></Suspense> : activeModule === 'pipeline' ? <PipelinePage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'reports' ? <ReportPage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'followups' ? <FollowUpsPage modules={visibleModules} api={api} user={profile} /> : activeModule === 'payments' ? <PaymentsPage api={api} user={profile} /> : active?.type === 'dashboard' ? <Dashboard key={`${profile?.role?.code || 'loading'}-${activeRole}`} api={api} user={profile} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onDrillDown={setDrillTarget} /> : active?.type === 'today' ? <TodayPage key={`${activeRole}-today`} api={api} /> : active && <ResourcePage key={active.id} module={active} api={api} user={profile} />}</div>
       {drillTarget && <Drilldown api={api} target={{ ...drillTarget, dateRange }} onClose={() => setDrillTarget(null)} />}
       {roleCode !== 'lead_portal' && <AIAssistant key={activeRole} api={api} roleName={profile?.role?.name} />}
     </AppShell>

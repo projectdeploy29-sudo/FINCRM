@@ -6,8 +6,13 @@ import OrganizationHierarchyView from './OrganizationHierarchyView'
 import LoadingSkeleton from './LoadingSkeleton'
 import useSidePanelEntrance from './useSidePanelEntrance'
 import { onboardingFields } from '../config/modules'
+import { Button, DataTable, EmptyState, PageHeader, StatusBadge } from './ui'
 
 function rowLabel(row) { return row.user_details?.full_name || row.full_name || row.contact_name || row.title || row.name || row.customer_code || row.lead_code || row.id }
+function avatarInitials(row) {
+  const name = String(row.user_details?.full_name || row.full_name || row.contact_name || row.name || rowLabel(row) || '').trim()
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '•'
+}
 function cellValue(value) {
   if (value === null || value === undefined) return ''
   if (Array.isArray(value)) return value.map(cellValue).filter(Boolean).join(', ')
@@ -331,13 +336,14 @@ export default function ResourcePage({ module, api, user, readOnlyPortal = false
     if (column === 'priority' && row[column]) return String(row[column]).toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase())
     if (column === 'manager_details' || column === 'team_lead_details') return row[column]?.name || ''
     const value = row[column]
+    if (column === 'is_active' && typeof value === 'boolean') return <StatusBadge tone={value ? 'positive' : 'neutral'}>{value ? 'Active' : 'Inactive'}</StatusBadge>
     if (['status', 'employment_status', 'verification_status'].includes(column) && value) {
       const normalizedStatus = String(value).toLowerCase().replaceAll('_', '-')
       const positiveStatuses = ['approved', 'disbursed', 'completed', 'verified', 'active', 'paid', 'converted']
-      const warningStatuses = ['contacted', 'pending', 'submitted', 'under-review', 'in-progress', 'on-leave', 'partial']
+      const warningStatuses = ['contacted', 'pending', 'submitted', 'under-review', 'in-progress', 'on-leave', 'partial', 'not-paid']
       const negativeStatuses = ['rejected', 'overdue', 'cancelled', 'withdrawn', 'terminated']
-      const tone = positiveStatuses.includes(normalizedStatus) ? 'positive' : warningStatuses.includes(normalizedStatus) ? 'warning' : negativeStatuses.includes(normalizedStatus) ? 'negative' : 'neutral'
-      return <span className={`resource-status-badge is-${tone}`}>{titleCase(value)}</span>
+      const tone = positiveStatuses.includes(normalizedStatus) ? 'positive' : warningStatuses.includes(normalizedStatus) ? 'warning' : negativeStatuses.includes(normalizedStatus) ? 'negative' : normalizedStatus === 'new' ? 'info' : 'neutral'
+      return <StatusBadge className="resource-status-badge" tone={tone}>{titleCase(value)}</StatusBadge>
     }
     if (column.endsWith('_name') && value) return value
     const relatedName = row[`${column}_name`] || row[`${column.replace(/_id$/, '')}_name`]
@@ -356,30 +362,26 @@ export default function ResourcePage({ module, api, user, readOnlyPortal = false
     ? `Add ${staffTypeForPage === 'team_lead' ? 'Team Lead' : staffTypeForPage === 'manager' ? 'Manager' : 'Employee'}`
     : `Add ${module.label.replace(/s$/, '')}`
   return <section className="resource-page">
-    <header className="resource-page-header">
-      <div className="resource-page-heading">
-        <h2>{module.label}</h2>
-        <p>{module.description || `Manage ${module.label.toLowerCase()} in the active organization.`}</p>
-      </div>
-      <div className="resource-page-toolbar">
-        <button className="resource-toolbar-button" type="button" onClick={() => load()} disabled={loading}>Refresh</button>
-        {canCreate && <button className="resource-toolbar-button resource-create-button" type="button" onClick={() => setForm({ title: createTitle, initial: staffTypeForPage ? { staff_type: staffTypeForPage } : undefined })}>+ {createTitle.replace(/^Add /, 'Create ')}</button>}
-        {module.id === 'schedules' && roleLevel >= 30 && <button className="resource-toolbar-button resource-create-button" type="button" onClick={() => setActionForm({ title: 'Generate repayment schedule', endpoint: '/finance/schedules/generate/', fields: module.fieldsGenerate })}>+ Generate repayment schedule</button>}
-        {module.id === 'followups-today' && <button className="resource-toolbar-button" type="button" onClick={() => load()}>Load today’s follow-ups</button>}
-        {module.single && module.id !== 'hierarchy' && single && !module.readOnly && <button className="resource-toolbar-button" type="button" onClick={() => setForm({ row: single, title: `Edit ${module.label}` })}>Edit settings</button>}
-        {module.id === 'subscription' && single?.has_active_subscription && <button className="resource-toolbar-button is-danger" type="button" onClick={() => { if (window.confirm('Cancel the current subscription?')) api.post('/subscriptions/cancel/', {}).then(() => load()).catch((exception) => setError(exception.message)) }}>Cancel subscription</button>}
-      </div>
-    </header>
+    <PageHeader variant="resource" title={module.label} subtitle={module.description || `Manage ${module.label.toLowerCase()} in the active organization.`} actions={<>
+        <Button variant="ghost" className="resource-toolbar-button" loading={loading} onClick={() => load()}><span aria-hidden="true">↻</span> Refresh</Button>
+        {canCreate && <Button variant="primary" className="resource-toolbar-button resource-create-button" onClick={() => setForm({ title: createTitle, initial: staffTypeForPage ? { staff_type: staffTypeForPage } : undefined })}>+ {createTitle.replace(/^Add /, 'Create ')}</Button>}
+        {module.id === 'schedules' && roleLevel >= 30 && <Button variant="primary" className="resource-toolbar-button resource-create-button" onClick={() => setActionForm({ title: 'Generate repayment schedule', endpoint: '/finance/schedules/generate/', fields: module.fieldsGenerate })}>+ Generate repayment schedule</Button>}
+        {module.id === 'followups-today' && <Button variant="ghost" className="resource-toolbar-button" onClick={() => load()}>Load today’s follow-ups</Button>}
+        {module.single && module.id !== 'hierarchy' && single && !module.readOnly && <Button variant="secondary" className="resource-toolbar-button" onClick={() => setForm({ row: single, title: `Edit ${module.label}` })}>Edit settings</Button>}
+        {module.id === 'subscription' && single?.has_active_subscription && <Button variant="danger" className="resource-toolbar-button is-danger" onClick={() => { if (window.confirm('Cancel the current subscription?')) api.post('/subscriptions/cancel/', {}).then(() => load()).catch((exception) => setError(exception.message)) }}>Cancel subscription</Button>}
+    </>} />
     {module.id === 'employees' && module.history && <p>Staff records can be updated from the employee list. Use this form to onboard a manager, team lead, or employee.</p>}
-    {!module.single && module.id !== 'hierarchy' && <div className="resource-list-toolbar">
-      <label className="resource-search"><span>Search records</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${module.label.toLowerCase()}...`} /></label>
-      <span className="resource-loaded-count">{rows.length} {rows.length === 1 ? 'record' : 'records'} loaded</span>
-    </div>}
-    {loading && <LoadingSkeleton variant="table" label={`Loading ${module.label.toLowerCase()}`} />}{error && <p className="resource-feedback" role="alert">{error}</p>}{message && <p className="resource-feedback" role="status">{message}</p>}
+    {loading && <LoadingSkeleton variant="table" label={`Loading ${module.label.toLowerCase()}`} />}{error && <p className="resource-feedback" role="alert">{error} <Button variant="secondary" onClick={() => load()}>Retry</Button></p>}{message && <p className="resource-feedback" role="status">{message}</p>}
     {module.id === 'hierarchy' && <OrganizationHierarchyView data={single} />}
     {module.id === 'subscription' && single && <SubscriptionSummary subscription={single} organizationName={user?.organization?.name} />}
     {module.single && !['hierarchy', 'subscription'].includes(module.id) && single && <dl className="resource-single-data">{Object.entries(single).map(([key, value]) => <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{cellValue(value)}</dd></div>)}</dl>}
-    {!module.single && module.id !== 'hierarchy' && <div className="resource-table-card">
+    {!module.single && module.id !== 'hierarchy' && <DataTable className="resource-data-table" cardClassName="resource-table-card" search={search} onSearch={setSearch} searchLabel="Search records" searchPlaceholder={`Search ${module.label.toLowerCase()}...`} countLabel={<span className="resource-loaded-count">{rows.length} {rows.length === 1 ? 'record' : 'records'} loaded</span>} showEmpty={!loading && !error && visibleRows.length === 0} emptyState={<EmptyState className="resource-empty-state" title={rows.length ? `No matching ${module.label.toLowerCase()}` : `No ${module.label.toLowerCase()} found`} description={rows.length ? 'Try a different search term.' : 'No records match this view. Try another search term or refresh the list.'} />} footer={<>
+      <span>Showing {rows.length} {rows.length === 1 ? 'record' : 'records'} on this page</span>
+      {(next || previous) && <nav aria-label="Record pages" className="resource-pagination">
+        {previous && <button className="resource-pagination-button" type="button" onClick={() => load(previous)}>Previous</button>}
+        {next && <button className="resource-pagination-button is-next" type="button" onClick={() => load(next)}>Next</button>}
+      </nav>}
+    </>}>
     {visibleRows.length > 0 && <div className="resource-table-scroll"><table className="resource-table">
       <thead><tr>{columns.map((column) => <th key={column}>{staffColumnLabels[column] || resourceColumnLabels[column] || humanize(column)}</th>)}<th>{module.id === 'billing' ? 'Documents' : 'Actions'}</th></tr></thead>
       <tbody>{visibleRows.map((row, rowIndex) => {
@@ -402,11 +404,23 @@ export default function ResourcePage({ module, api, user, readOnlyPortal = false
           if (window.confirm(prompt)) api.delete(`${module.endpoint}${row.id}/`).then(load).catch((exception) => setError(exception.message))
         }
         return <tr key={row.id || rowLabel(row)} style={{ '--row-delay': `${Math.min(rowIndex, 10) * 72}ms` }}>
-          {columns.map((column, index) => <td key={column}>{module.id !== 'billing' && index === 0 && row.id ? <button type="button" className="record-link" onClick={() => showRecord(row)}>{renderCell(row, column) || rowLabel(row)}</button> : renderCell(row, column)}</td>)}
-          {module.id === 'billing' ? <td><div className="resource-row-actions billing-document-actions">
+          {columns.map((column, index) => {
+            const isPrimaryCell = index === 0 && module.id !== 'billing'
+            const showsAvatar = isPrimaryCell && (['staff_name', 'full_name', 'contact_name'].includes(column) || (['departments', 'teams'].includes(module.id) && column === 'name') || (module.id === 'customers' && column === 'customer_code') || (module.id === 'leads' && column === 'lead_code'))
+            const content = renderCell(row, column)
+            const display = isPrimaryCell ? (content || rowLabel(row)) : content
+            const title = typeof content === 'string' || typeof content === 'number' ? String(content) : undefined
+            return <td key={column} className={isPrimaryCell ? 'resource-primary-cell' : undefined} data-label={staffColumnLabels[column] || resourceColumnLabels[column] || humanize(column)} title={title}>
+              {isPrimaryCell && row.id ? <button type="button" className={`record-link${showsAvatar ? ' has-avatar' : ''}`} title={typeof display === 'string' || typeof display === 'number' ? String(display) : undefined} onClick={() => showRecord(row)}>
+                {showsAvatar && <span className="record-avatar" aria-hidden="true">{avatarInitials(row)}</span>}
+                <span className="record-link-copy">{display}</span>
+              </button> : display}
+            </td>
+          })}
+          {module.id === 'billing' ? <td data-label="Documents"><div className="resource-row-actions billing-document-actions">
             <button type="button" className="resource-row-action is-primary" disabled={!row.receipt_url} onClick={() => downloadBillingDocument(api, row, 'receipt').catch((exception) => setError(exception.message))}>Download receipt</button>
             <button type="button" className="resource-row-action" disabled={!row.invoice_url} onClick={() => downloadBillingDocument(api, row, 'invoice').catch((exception) => setError(exception.message))}>GST test draft</button>
-          </div></td> : <td><div className="resource-row-actions">
+          </div></td> : <td data-label="Actions"><div className="resource-row-actions">
             {canEdit && <button type="button" className="resource-row-action is-edit" aria-label={`Edit ${rowLabel(row)}`} onClick={() => setForm({ row, title: `Edit ${rowLabel(row)}` })}>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.8 4.2 15.8 7.2M4 16l3.6-.8 8.8-8.8a1.8 1.8 0 0 0-2.6-2.6L5 12.6 4 16Z" /></svg><span>Edit</span>
             </button>}
@@ -446,15 +460,7 @@ export default function ResourcePage({ module, api, user, readOnlyPortal = false
         </tr>
       })}</tbody>
     </table></div>}
-    {!loading && !error && rows.length === 0 && <div className="resource-empty-state"><span aria-hidden="true">—</span><h3>No {module.label.toLowerCase()} found</h3><p>No records match this view. Try another search term or refresh the list.</p></div>}
-    <footer className="resource-table-footer">
-      <span>Showing {rows.length} {rows.length === 1 ? 'record' : 'records'} on this page</span>
-      {(next || previous) && <nav aria-label="Record pages" className="resource-pagination">
-        {previous && <button className="resource-pagination-button" type="button" onClick={() => load(previous)}>Previous</button>}
-        {next && <button className="resource-pagination-button is-next" type="button" onClick={() => load(next)}>Next</button>}
-      </nav>}
-    </footer>
-    </div>}
+    </DataTable>}
     {form && <RecordForm key={`${module.id}-${form.row?.id || 'new'}`} fields={staffTypeForPage ? (form.row ? module.fields : onboardingFields.filter((field)=>!(roleLevel<70 && field.name==='department_id') && !(roleLevel<50 && field.name==='team_id')).map((field) => field.name==='staff_type' ? {...field,options:[form.initial?.staff_type || staffTypeForPage]} : field)) : module.id==='leads' && roleLevel<50 ? module.fields.filter((field)=>!['assigned_to', 'assignment_reason'].includes(field.name)) : module.fields} initial={form.row || form.initial || {}} api={api} timezone={user?.organization?.timezone || 'UTC'} title={form.title} submitLabel={form.row ? 'Update' : 'Create'} onCancel={() => setForm(null)} onSubmit={saveRecord} />}
     {actionForm?.fields?.length > 0 && <RecordForm fields={actionForm.fields} initial={actionForm.initial} api={api} timezone={user?.organization?.timezone || 'UTC'} title={actionForm.title} onCancel={() => setActionForm(null)} onSubmit={async (payload) => {
       if (actionForm.endpoint) { await api.post(actionForm.endpoint, payload); setMessage('Repayment schedule generated.'); setActionForm(null); await load(); return }

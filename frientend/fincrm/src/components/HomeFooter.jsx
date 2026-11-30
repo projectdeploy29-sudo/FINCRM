@@ -22,8 +22,21 @@ function BrandGlyph({ type }) {
 function FooterLinks({ title, links, onNavigate, isProduct = false, delay = 0 }) {
   return <div className="home-footer-column footer-reveal" style={{'--footer-delay':`${delay}ms`}}><h3>{title}</h3>{links.map(([label,destination])=><button type="button" key={label} onClick={()=>{
     if (isProduct && typeof destination === 'number') {
-      document.getElementById(`feature-tab-${destination}`)?.click()
-      document.getElementById('showcase-heading')?.scrollIntoView({behavior:'smooth',block:'start'})
+      const openFeature = () => {
+        const tab = document.getElementById(`feature-tab-${destination}`)
+        if (!tab) return false
+        tab.click()
+        document.getElementById('showcase-heading')?.scrollIntoView({behavior:'smooth',block:'start'})
+        return true
+      }
+      if (openFeature()) return
+      onNavigate('home')
+      let attempts = 0
+      const waitForHome = () => {
+        if (openFeature() || attempts++ >= 180) return
+        requestAnimationFrame(waitForHome)
+      }
+      requestAnimationFrame(waitForHome)
       return
     }
     onNavigate(destination)
