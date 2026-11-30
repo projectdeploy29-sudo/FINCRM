@@ -13,6 +13,8 @@ const DemoRequestForm = lazy(() => import('./DemoRequestForm'))
 const PublicInfoPage = lazy(() => import('./PublicInfoPage'))
 const PrivacyPolicy = lazy(() => import('./PrivacyPolicy'))
 const NotFoundPage = lazy(() => import('./NotFoundPage'))
+const HomeNavbar = lazy(() => import('./HomeNavbar'))
+const HomeFooter = lazy(() => import('./HomeFooter'))
 
 const pagePaths = {
   home: '/', plans: '/plans', demo: '/demo', about: '/about', contact: '/contact',
@@ -225,7 +227,9 @@ export default function Login({ onLogin }) {
     </section>
 
   return <div className={`public-layout${theme === 'dark' ? ' theme-dark' : ''}`} data-theme={theme}>
-    <ScrollProgress />
+    {page!=='home'&&<ScrollProgress />}
+    {/* Home chrome stays isolated here. To migrate another public page later, widen this page check and reuse these components with its existing navigation handler. */}
+    {page==='home' ? <Suspense fallback={null}><HomeNavbar onNavigate={navigatePublicPage} theme={theme} onToggleTheme={toggleTheme}/></Suspense> : <>
     <a className="public-skip-link" href="#public-main">Skip to content</a>
     <header className={`public-header${mobileNavOpen ? ' public-menu-open' : ''}`}><button type="button" className="public-brand" onClick={() => { if (registrationToken) { setPage('login'); setError(''); return } navigatePublicPage('home') }} aria-label="Auron FIN CRM home">
       <img src={logoUrl} alt="" /><span><strong>AURON</strong> FIN CRM</span>
@@ -238,13 +242,14 @@ export default function Login({ onLogin }) {
         <button type="button" className="public-theme-toggle" aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={theme === 'dark'} title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none">{theme === 'dark' ? <><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></> : <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z" />}</svg></button>
       </nav>}
     </header>
+    </>}
 
     <div id="public-main" className="public-route-view" key={route}>
       <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark" /><p>Preparing your workspace…</p></div>}>
         {resetUid && resetToken ? <section className="public-auth"><h2>Reset password</h2><form onSubmit={submitReset}><p><label>New password<input type="password" autoComplete="new-password" minLength="8" required value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} /></label></p><button type="submit" disabled={busy}>{busy ? 'Resetting…' : 'Set new password'}</button></form>{error && <p role="alert">{error}</p>}{resetMessage && <p role="status">{resetMessage}</p>}</section> : pageContent}
       </Suspense>
     </div>
-    <PublicSiteFooter onNavigate={navigatePublicPage} />
+    {page==='home' ? <Suspense fallback={null}><HomeFooter onNavigate={navigatePublicPage}/></Suspense> : <PublicSiteFooter onNavigate={navigatePublicPage} />}
     {websiteIntroVisible && page === 'home' && <WebsiteIntro onComplete={finishWebsiteIntro} />}
   </div>
 }

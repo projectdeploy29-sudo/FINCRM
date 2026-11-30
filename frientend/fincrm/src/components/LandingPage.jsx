@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import logoUrl from '../assets/logo.jpg'
 import connectedToolsImage from '../assets/features/key features.png'
 import useMouseParallax from '../hooks/useMouseParallax'
 import useCountUp from '../hooks/useCountUp'
 import Reveal from './Reveal'
 import './LandingPage.css'
+import './HomeExperience.css'
+
+const ToolOrbit = lazy(() => import('./ToolOrbit'))
 
 const valueCards = [
   { icon: '↗', tone: 'red', title: 'Move leads forward', body: 'See each opportunity by stage, owner, and next step across the lending journey.' },
@@ -20,20 +23,13 @@ const features = [
   { name: 'Connected tools', eyebrow: 'THE WHOLE WORKFLOW', description: 'Bring records, messages, follow-ups, payments, and plans into one finance workspace.' },
 ]
 
-const modules = [
-  ['Dashboard', 'At a glance, from sign-in to next action.', '◫'], ['Records', 'Customers, leads, teams, and organization details.', '▤'],
-  ['Send', 'Coordinate customer communication.', '↗'], ['Follow-up', 'Plan the next conversation and keep it visible.', '◷'],
-  ['Today', 'Focus on work that is due now.', '◉'], ['Pipeline', 'Follow leads across clear stages.', '⌁'],
-  ['Report', 'Review activity and performance.', '▥'], ['Settings', 'Keep profile and workspace preferences current.', '⚙'],
-  ['My subscription', 'See the plan your organization uses.', '✳'], ['Billing History', 'Review payments and invoices.', '▧'], ['Plans', 'Explore options as your team grows.', '◇'],
-]
-
 function DashboardMockup({ onPointerMove }) {
   const [leadsRef, leadCount] = useCountUp(128)
   const [followupsRef, followupCount] = useCountUp(34)
   const [paymentsRef, paymentCount] = useCountUp(42)
   return <div className="hero-visual" onPointerMove={onPointerMove}>
     <div className="hero-visual-glow" />
+    <img className="hero-dragon-watermark" src={logoUrl} alt="" aria-hidden="true" />
     <div className="crm-window" aria-label="Illustrative Auron FIN CRM dashboard">
       <header className="crm-topbar"><span className="crm-brand"><img src={logoUrl} alt="" /> AURON <i>FIN CRM</i></span><span className="crm-topbar-date">Workspace overview <b>Today⌄</b></span><span className="crm-avatar">A</span></header>
       <div className="crm-content">
@@ -77,26 +73,56 @@ function FeatureShowcase() {
 
 export default function LandingPage({ onNavigate }) {
   const parallax = useMouseParallax()
-  return <main className="public-home">
-    <section className="home-hero">
+  const [showDemoPill, setShowDemoPill] = useState(false)
+  useEffect(() => {
+    const hero = document.querySelector('.public-home .home-hero')
+    if (!hero) return undefined
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => setShowDemoPill(hero.getBoundingClientRect().bottom < 0))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+  }, [])
+  function cardParallax(event) {
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - bounds.left) / bounds.width - .5
+    const y = (event.clientY - bounds.top) / bounds.height - .5
+    event.currentTarget.style.setProperty('--tilt-x', `${(-y * 5).toFixed(2)}deg`)
+    event.currentTarget.style.setProperty('--tilt-y', `${(x * 7).toFixed(2)}deg`)
+    event.currentTarget.style.setProperty('--spot-x', `${((x + .5) * 100).toFixed(1)}%`)
+    event.currentTarget.style.setProperty('--spot-y', `${((y + .5) * 100).toFixed(1)}%`)
+  }
+  function resetCardParallax(event) {
+    event.currentTarget.style.removeProperty('--tilt-x')
+    event.currentTarget.style.removeProperty('--tilt-y')
+    event.currentTarget.style.removeProperty('--spot-x')
+    event.currentTarget.style.removeProperty('--spot-y')
+  }
+  return <main className="public-home" id="home-main">
+    <section className="home-hero" id="home-top">
       <div className="hero-atmosphere"><i/><i/><span/></div>
       <Reveal className="hero-copy"><span className="hero-kicker"><i/> FINANCE WORKFLOWS, CONNECTED</span><h1>Bring every lending relationship into <em>focus.</em></h1><p>Auron FIN CRM helps finance teams manage leads, follow-ups, repayment activity, and performance from one organized workspace.</p><div className="hero-actions"><button type="button" className="button-primary" onClick={()=>onNavigate('plans')}>Explore plans <span>↗</span></button><button type="button" className="button-quiet" onClick={()=>onNavigate('demo')}>Request a free demo <span>→</span></button></div><div className="hero-proof"><span><i>✓</i> Clear ownership</span><b/><span><i>✓</i> Practical follow-ups</span><b/><span><i>✓</i> Useful reporting</span></div></Reveal>
       <DashboardMockup onPointerMove={parallax}/>
       <span className="hero-footnote">BUILT FOR LENDING TEAMS ACROSS INDIA <i/> INR · ASIA/KOLKATA</span>
     </section>
 
-    <section className="keyword-marquee" aria-label="Auron FIN CRM features"><div className="marquee-track">{Array.from({length:2},(_,repeat)=><div key={repeat} aria-hidden={repeat===1}>{['Lead ownership','Follow-up clarity','Payment context','Team visibility','Reports that explain','11 connected work areas'].map((item,index)=><span key={`${item}-${index}`}>{item}<i>✳</i></span>)}</div>)}</div></section>
+    <section className="keyword-marquee" aria-label="Auron FIN CRM features"><div className="marquee-track">{Array.from({length:2},(_,repeat)=><div key={repeat} aria-hidden={repeat===1}>{['Lead ownership','Follow-up clarity','Payment context','Team visibility','Reports that explain','11 connected work areas'].map((item,index)=><span key={`${item}-${index}`}>{item}<i>•</i></span>)}</div>)}</div></section>
 
-    <section className="home-values"><Reveal className="section-heading"><span className="eyebrow">BUILT AROUND YOUR WORK</span><h2>Move from first conversation to <em>confident decisions.</em></h2><p>Keep important details connected so everyone knows what happened and what comes next.</p></Reveal><div className="value-grid">{valueCards.map((card,index)=><Reveal className="value-card" key={card.title} delay={index*90}><span className={`value-icon ${card.tone}`}>{card.icon}</span><small>0{index+1} / THE ADVANTAGE</small><h3>{card.title}</h3><p>{card.body}</p><i className="card-arrow">↗</i></Reveal>)}</div></section>
+    <section className="home-values"><Reveal className="section-heading"><span className="eyebrow">BUILT AROUND YOUR WORK</span><h2>Move from first conversation to <em>confident decisions.</em></h2><p>Keep important details connected so everyone knows what happened and what comes next.</p></Reveal><div className="value-grid">{valueCards.map((card,index)=><Reveal className="value-card" key={card.title} delay={index*90}><div className="value-card-surface" onPointerMove={cardParallax} onPointerLeave={resetCardParallax}><span className={`value-icon ${card.tone}`}>{card.icon}</span><small>0{index+1} / THE ADVANTAGE</small><h3>{card.title}</h3><p>{card.body}</p><i className="card-arrow">↗</i></div></Reveal>)}</div></section>
 
     <FeatureShowcase />
 
-    <section className="module-journey"><Reveal className="module-intro"><span className="eyebrow">EVERYTHING IN ITS PLACE</span><h2>A clear path through <em>your work.</em></h2><p>Each area of your workspace has a purpose. Find the right details and the next action without losing your place.</p><div className="journey-note"><span>11</span><small>connected tools<br/>one shared workspace</small></div></Reveal><div className="module-grid">{modules.map(([name,description,icon],index)=><Reveal className="module-card" delay={(index%4)*45} key={name}><span className="module-number">{String(index+1).padStart(2,'0')}</span><i>{icon}</i><b>{name}</b><p>{description}</p></Reveal>)}</div></section>
+    <section className="landing-sidebar-tour orbit-section" id="tool-orbit" aria-labelledby="sidebar-tour-title"><Reveal className="sidebar-tour-heading"><span className="eyebrow">EVERYTHING IN ITS PLACE</span><h2 id="sidebar-tour-title">A clear path through <em>your work.</em></h2><p>Explore the 11 connected tools that keep lending work in one clear space.</p><div className="journey-note"><span>11</span><small>connected tools<br/>one shared workspace</small></div></Reveal><Suspense fallback={<div className="orbit-loading" role="status">Bringing the tools into view…</div>}><ToolOrbit onNavigate={onNavigate}/></Suspense></section>
 
     <section className="home-stepper"><Reveal className="section-heading"><span className="eyebrow">A CONNECTED WAY TO WORK</span><h2>Know what happened.<br/><em>Know what comes next.</em></h2><p>Move through the customer journey with one view from the first record to the team review.</p></Reveal><div className="stepper-track"><span className="stepper-progress"/><div className="stepper-steps">{[['01','Capture','Keep customer and lead records organized.','↗'],['02','Coordinate','Assign owners and plan the next follow-up.','◷'],['03','Review','See pipeline and payment activity in reports.','▥']].map(([number,title,description,icon],index)=><Reveal className="stepper-step" delay={index*130} key={number}><span className="stepper-icon">{icon}</span><small>STEP {number}</small><h3>{title}</h3><p>{description}</p></Reveal>)}</div></div></section>
 
-    <section className="teaser-grid"><Reveal className="teaser-card plans-teaser"><span className="eyebrow">PLANS FOR YOUR NEXT STAGE</span><h2>The right workspace<br/>for your team.</h2><p>Compare capacity and features from our live plan catalog. Pricing is always current with the backend.</p><button type="button" className="button-primary" onClick={()=>onNavigate('plans')}>Explore plans <span>↗</span></button><div className="teaser-orbit teaser-orbit-red"><i/><i/><i/></div></Reveal><Reveal className="teaser-card demo-teaser" delay={100}><span className="eyebrow">14 DAYS · NO PAYMENT REQUIRED</span><h2>See your work<br/>in a clearer light.</h2><p>Request a demo workspace with staff accounts, lead records, and AI tokens to explore.</p><button type="button" className="button-light" onClick={()=>onNavigate('demo')}>Request a free demo <span>→</span></button><div className="demo-perks"><span>2 staff accounts</span><i/><span>2 lead records</span><i/><span>50 AI tokens</span></div></Reveal></section>
+    <section className="teaser-grid"><Reveal id="plans" className="teaser-card plans-teaser"><span className="eyebrow">PLANS FOR YOUR NEXT STAGE</span><h2>The right workspace<br/>for your team.</h2><p>Compare capacity and features from our live plan catalog. Pricing is always current with the backend.</p><button type="button" className="button-primary" onClick={()=>onNavigate('plans')}>Explore plans <span>↗</span></button><div className="teaser-orbit teaser-orbit-red"><i/><i/><i/></div></Reveal><Reveal id="demo-request" className="teaser-card demo-teaser" delay={100}><span className="eyebrow">14 DAYS · NO PAYMENT REQUIRED</span><h2>See your work<br/>in a clearer light.</h2><p>Request a demo workspace with staff accounts, lead records, and AI tokens to explore.</p><button type="button" className="button-light" onClick={()=>onNavigate('demo')}>Request a free demo <span>→</span></button><div className="demo-perks"><span>2 staff accounts</span><i/><span>2 lead records</span><i/><span>50 AI tokens</span></div></Reveal></section>
 
-    <section className="home-final-cta"><div><span className="eyebrow">YOUR TEAM’S NEXT STEP STARTS HERE</span><h2>Bring every lending relationship into <em>focus.</em></h2><p>One workspace for the people, follow-ups, and decisions that move lending forward.</p></div><div className="final-cta-actions"><button type="button" className="button-primary" onClick={()=>onNavigate('demo')}>See Auron in action <span>↗</span></button><button type="button" className="button-quiet" onClick={()=>onNavigate('login')}>Already have an account? Sign in</button></div></section>
+    <section className="home-final-cta"><div><span className="eyebrow">YOUR TEAM’S NEXT STEP STARTS HERE</span><h2>Bring every lending relationship into <em>focus.</em></h2><p>One workspace for the people, follow-ups, and decisions that move lending forward.</p></div><div className="final-cta-actions"><button type="button" className="button-primary" onClick={()=>onNavigate('demo')}>See Auron in action <span>↗</span></button><button type="button" className="button-quiet" onClick={()=>onNavigate('login')}>Already have an account? Sign in</button></div><img className="home-cta-dragon" src={logoUrl} alt="" aria-hidden="true"/></section>
+    {showDemoPill&&<button type="button" className="mobile-demo-pill" onClick={()=>onNavigate('demo')}>Request free demo <span aria-hidden="true">↗</span></button>}
   </main>
 }
