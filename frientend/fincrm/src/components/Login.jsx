@@ -61,7 +61,7 @@ export default function Login({ onLogin }) {
     if (registrationToken || (resetUid && resetToken)) return false
     try { return window.sessionStorage.getItem('auron_website_intro_seen') !== 'true' } catch { return false }
   })
-  const [darkTheme, setDarkTheme] = useState(() => localStorage.getItem('auron_public_theme') === 'dark')
+  const [darkTheme, setDarkTheme] = useState(() => localStorage.getItem('auron_public_theme') !== 'light')
   const [pendingPublicScroll, setPendingPublicScroll] = useState('')
   const [registration, setRegistration] = useState(() => ({ ...emptyRegistration, registration_token: registrationToken }))
   const [invitationDetails, setInvitationDetails] = useState(null)

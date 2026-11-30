@@ -96,16 +96,38 @@ export default function LandingPage({ onNavigate }) {
   const [orbitOpen, setOrbitOpen] = useState(false)
   const sidebarTourRef = useRef(null)
   useEffect(() => {
+    const root = document.querySelector('.public-home')
+    if (!root) return undefined
     const section = sidebarTourRef.current
-    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        section.classList.add('is-visible')
-        observer.disconnect()
-      }
-    }, { threshold: 0.16 })
-    observer.observe(section)
-    return () => observer.disconnect()
+    const targets = root.querySelectorAll([
+      '.landing-hero-copy', '.landing-preview-wrap', '.landing-capabilities .landing-section-heading',
+      '.landing-feature-card', '.landing-showcase .landing-section-heading', '.feature-orbit',
+      '.showcase-layout', '.landing-sidebar-tour', '.landing-workflow', '.landing-plans',
+      '.landing-demo-section', '.landing-bottom-cta', '.landing-footer',
+    ].join(','))
+    const showAll = () => targets.forEach((target) => target.classList.add('is-in-view'))
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      showAll()
+      section?.classList.add('is-visible')
+      return undefined
+    }
+    root.dataset.scrollMotion = 'ready'
+    targets.forEach((target, index) => {
+      target.style.setProperty('--reveal-delay', `${Math.min(index % 6, 5) * 70}ms`)
+    })
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-in-view')
+        if (entry.target === section) section.classList.add('is-visible')
+        observer.unobserve(entry.target)
+      })
+    }, { threshold: 0.03, rootMargin: '0px 0px -4% 0px' })
+    targets.forEach((target) => observer.observe(target))
+    return () => {
+      observer.disconnect()
+      delete root.dataset.scrollMotion
+    }
   }, [])
   return <main className="public-home">
     <section className="landing-hero">
