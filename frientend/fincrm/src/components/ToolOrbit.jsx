@@ -54,7 +54,7 @@ export function DragonCore({ open, onToggle, pulseKey }) {
   </button>
 }
 
-export function OrbitNode({ tool, index, position, isOpen, isHighlighted, onSelect, onHover, nodeRef, onKeyDown }) {
+export function OrbitNode({ tool, index, position, delay = 0, isOpen, isHighlighted, onSelect, onHover, nodeRef, onKeyDown }) {
   return <div className={`orbit-node orbit-tone-${tool.tone}${isHighlighted ? ' is-highlighted' : ''}`} style={{ '--orbit-x': `${position.x}px`, '--orbit-y': `${position.y}px`, '--orbit-index': index, '--orbit-delay': `${delay}ms` }}>
     <button ref={nodeRef} type="button" className="orbit-node-button" tabIndex={isOpen ? 0 : -1} aria-label={`${index + 1}. ${tool.label}. ${tool.description}`} aria-pressed={isHighlighted} onClick={() => onSelect(tool)} onKeyDown={(event)=>onKeyDown(event,index)} onMouseEnter={() => onHover(tool)} onMouseLeave={() => onHover(null)} onFocus={() => onHover(tool)} onBlur={() => onHover(null)}>
       <span className="orbit-node-content"><span className="orbit-node-icon"><OrbitIcon name={tool.icon}/></span><span className="orbit-node-label">{tool.label}</span></span>
