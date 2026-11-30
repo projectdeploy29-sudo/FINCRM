@@ -38,3 +38,12 @@
 .home-footer-top h2 { color: transparent; background: linear-gradient(108deg,#fff 2%,#ffd3dc 38%,#fb7185 74%,#f59e0b); background-clip: text; -webkit-text-fill-color: transparent; }
 .home-footer-top h2 em { background: linear-gradient(110deg,#fb7185,#f59e0b); background-clip: text; -webkit-text-fill-color: transparent; }
 @media (max-width: 680px) { .home-footer-grid { grid-template-columns: 1fr; gap: 22px; }.home-footer-brand,.home-footer-column,.home-footer-contact { grid-column: 1/-1; } }
+
+/* The oversized brand wordmark now decorates the main footer content. */
+.home-footer-wordmark { position: absolute; z-index: 0; top: 18%; right: 0; bottom: 64px; left: 0; min-height: 0; height: auto; margin: 0; border: 0; pointer-events: none; }
+.home-footer-wordmark>span { width: 100%; text-align: center; }
+@media (max-width: 680px) {
+  .home-footer-wordmark { top: 24%; bottom: 75px; min-height: 0; height: auto; margin: 0; }
+  .home-footer-wordmark>span { font-size: clamp(92px,27vw,160px); }
+  .home-footer-wordmark img { right: 7%; bottom: 12px; width: 25px; height: 25px; }
+}
