@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { createApi } from './api'
 import { modules as allModules } from './config/modules'
 import Login from './components/Login'
@@ -12,7 +12,6 @@ import SettingsPage from './components/SettingsPage'
 import Drilldown from './components/Drilldown'
 import LeadPortalDashboard from './components/LeadPortalDashboard'
 import AIAssistant from './components/AIAssistant'
-import PlanCatalog from './components/PlanCatalog'
 import EnterpriseCheckoutPage from './components/EnterpriseCheckoutPage'
 import EnterpriseManagementPage from './components/EnterpriseManagementPage'
 import DemoRequestsManagementPage from './components/DemoRequestsManagementPage'
@@ -21,6 +20,8 @@ import PostLoginLoading from './components/PostLoginLoading'
 import BrandFooter from './components/BrandFooter'
 import { getPresetDateRange } from './dateRange'
 import logoUrl from './assets/logo.jpg'
+
+const PlanCatalog = lazy(() => import('./components/PlanCatalog'))
 
 const baseModules = ['dashboard','today','customers','leads','payments','employees','team-leads','managers','departments','teams','organization','plans','subscription','billing','hierarchy']
 
@@ -183,7 +184,7 @@ export default function App() {
   function changeRole(code) { setActiveRole(code); localStorage.setItem('fincrm_active_role', code); setActiveModule('dashboard'); setDrillTarget(null) }
   return <>
     <AppShell user={profile} modules={visibleModules} activeModule={activeModule} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onRoleChange={changeRole} onSignOut={signOut}>
-      <div className="page-transition" key={`${activeModule}-${activeRole}`}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : roleCode === 'lead_portal' ? <LeadPortalDashboard key={`lead-portal-${activeRole}`} api={api} /> : activeModule === 'enterprise-management' ? <EnterpriseManagementPage api={api} /> : activeModule === 'plans' ? <PlanCatalog api={api} user={profile?.user || profile} /> : activeModule === 'pipeline' ? <PipelinePage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'reports' ? <ReportPage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'followups' ? <FollowUpsPage modules={visibleModules} api={api} user={profile} /> : activeModule === 'payments' ? <PaymentsPage api={api} user={profile} /> : active?.type === 'dashboard' ? <Dashboard key={`${profile?.role?.code || 'loading'}-${activeRole}`} api={api} user={profile} dateRange={dateRange} onNavigate={setActiveModule} onDrillDown={setDrillTarget} /> : active?.type === 'today' ? <TodayPage key={`${activeRole}-today`} api={api} /> : active && <ResourcePage key={active.id} module={active} api={api} user={profile} />}</div>
+      <div className="page-transition" key={`${activeModule}-${activeRole}`}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : roleCode === 'lead_portal' ? <LeadPortalDashboard key={`lead-portal-${activeRole}`} api={api} /> : activeModule === 'enterprise-management' ? <EnterpriseManagementPage api={api} /> : activeModule === 'plans' ? <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark"/><p>Loading plans…</p></div>}><PlanCatalog api={api} user={profile?.user || profile} /></Suspense> : activeModule === 'pipeline' ? <PipelinePage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'reports' ? <ReportPage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'followups' ? <FollowUpsPage modules={visibleModules} api={api} user={profile} /> : activeModule === 'payments' ? <PaymentsPage api={api} user={profile} /> : active?.type === 'dashboard' ? <Dashboard key={`${profile?.role?.code || 'loading'}-${activeRole}`} api={api} user={profile} dateRange={dateRange} onNavigate={setActiveModule} onDrillDown={setDrillTarget} /> : active?.type === 'today' ? <TodayPage key={`${activeRole}-today`} api={api} /> : active && <ResourcePage key={active.id} module={active} api={api} user={profile} />}</div>
       {drillTarget && <Drilldown api={api} target={{ ...drillTarget, dateRange }} onClose={() => setDrillTarget(null)} />}
       {roleCode !== 'lead_portal' && <AIAssistant key={activeRole} api={api} roleName={profile?.role?.name} />}
     </AppShell>

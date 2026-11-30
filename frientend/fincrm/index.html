@@ -7,6 +7,16 @@
     <meta name="theme-color" content="#0c090a" />
     <meta name="description" content="Auron FIN CRM helps lending teams manage leads, customer follow-ups, repayment activity, and performance from one organized workspace." />
     <title>Auron FIN CRM | Finance workflows, connected</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('auron_public_theme');
+        const theme = savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch { document.documentElement.dataset.theme = 'dark'; }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { API_ROOT, readApiResponse } from '../api'
 import LoadingSkeleton from './LoadingSkeleton'
 import './PlanCatalog.css'
@@ -41,7 +41,7 @@ async function loadRazorpay() {
   return window.Razorpay
 }
 
-export default function PlanCatalog({ api, user }) {
+export default function PlanCatalog({ api, user, onNavigate }) {
   const [plans, setPlans] = useState([])
   const [loading, setLoading] = useState(true)
   const [cycle, setCycle] = useState('MONTHLY')
@@ -55,9 +55,12 @@ export default function PlanCatalog({ api, user }) {
   const [paymentSuccess, setPaymentSuccess] = useState(null)
   const [failedPayment, setFailedPayment] = useState(null)
   const [inquiryRequestKey, setInquiryRequestKey] = useState(() => crypto.randomUUID())
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let active = true
+    setLoading(true)
+    setError('')
     const request = api
       ? api.get('/subscriptions/plans/')
       : fetch(`${API_ROOT}/subscriptions/plans/`).then(async (response) => {
@@ -70,7 +73,9 @@ export default function PlanCatalog({ api, user }) {
       .catch((exception) => { if (active) setError(exception.message) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [api])
+  }, [api, reloadKey])
+
+  const comparisonFeatures = useMemo(() => [...new Set(plans.flatMap((plan) => Object.entries(plan.features || {}).map(([name]) => name)))], [plans])
 
   async function post(path, body, headers = {}) {
     if (api) return api.post(path, body, headers)
@@ -181,7 +186,7 @@ export default function PlanCatalog({ api, user }) {
       <button type="button" className={cycle === 'YEARLY' ? 'active' : ''} onClick={() => setCycle('YEARLY')}>Yearly</button>
     </div>
     {loading && <LoadingSkeleton variant="cards" metricCount={4} panelCount={0} label="Loading subscription plans" />}
-    {error && <p className="plans-error" role="alert">{error}</p>}
+    {error && <><p className="plans-error" role="alert">{error}</p><button type="button" className="payment-retry" onClick={() => setReloadKey((value) => value + 1)}>Try loading plans again</button></>}
     {failedPayment && <button type="button" className="payment-retry" disabled={busy} onClick={() => verifyPayment(failedPayment)}>{busy ? 'Checking payment…' : 'Retry payment confirmation'}</button>}
     {message && <p className="plans-success" role="status">{message}</p>}
     {!loading && !error && plans.length === 0 && <p className="muted">No active plans are available right now.</p>}
@@ -203,6 +208,31 @@ export default function PlanCatalog({ api, user }) {
         </button>
       </article>
     })}</div>}
+
+    {!loading && !error && plans.length > 0 && <>
+      <section className="plan-comparison" aria-labelledby="plan-comparison-title">
+        <h2 id="plan-comparison-title">Compare what’s included</h2>
+        <div className="plan-table-scroll" role="region" aria-label="Plan feature comparison" tabIndex="0">
+          <table><thead><tr><th scope="col">Capacity &amp; features</th>{plans.map((plan) => <th scope="col" key={plan.id}>{plan.name}</th>)}</tr></thead>
+            <tbody>
+              <tr><td>Staff accounts</td>{plans.map((plan) => <td key={plan.id}>{limit(plan.max_employees)}</td>)}</tr>
+              <tr><td>Lead records</td>{plans.map((plan) => <td key={plan.id}>{limit(plan.max_leads)}</td>)}</tr>
+              {comparisonFeatures.map((feature) => <tr key={feature}><td>{feature.replaceAll('_', ' ')}</td>{plans.map((plan) => {
+                const enabled = Boolean(plan.features?.[feature])
+                return <td key={plan.id} className={enabled ? 'comparison-check' : 'comparison-dash'} aria-label={enabled ? 'Included' : 'Not included'}>{enabled ? '✓' : '—'}</td>
+              })}</tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="plans-faq" aria-labelledby="plans-faq-title">
+        <h2 id="plans-faq-title">Plan questions, answered.</h2>
+        <details><summary>Where do plan details and prices come from?</summary><p>Plan names, capacity, features, and pricing load from the live Auron catalog. The prices shown here are the amounts returned by that catalog.</p></details>
+        <details><summary>Can I review the workspace before choosing a plan?</summary><p>Yes. Request a free demo workspace to explore the lead, follow-up, reporting, and AI assistant workflows.</p></details>
+        <details><summary>How do enterprise plans work?</summary><p>Enterprise pricing is tailored to your organization. Choose Contact sales to send an inquiry to the Auron team.</p></details>
+      </section>
+      <section className="plans-bottom-cta"><div><h2>Want to see it in your team’s workflow?</h2><p>Try the workspace with a free 14-day demo request.</p></div><button type="button" onClick={() => onNavigate?.('demo')}>Request a free demo ↗</button></section>
+    </>}
 
     {selectedPlan && <div className="plan-modal-backdrop">
       <section className="plan-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">

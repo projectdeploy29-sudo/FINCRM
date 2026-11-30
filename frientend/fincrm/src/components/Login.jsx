@@ -1,12 +1,29 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { API_ROOT, readApiResponse } from '../api'
-import LandingPage from './LandingPage'
-import PrivacyPolicy from './PrivacyPolicy'
-import PublicInfoPage from './PublicInfoPage'
+import useTheme from '../hooks/useTheme'
 import PublicSiteFooter from './PublicSiteFooter'
+import ScrollProgress from './ScrollProgress'
 import WebsiteIntro from './WebsiteIntro'
 import logoUrl from '../assets/logo.jpg'
 import './Login.css'
+
+const LandingPage = lazy(() => import('./LandingPage'))
+const PlanCatalog = lazy(() => import('./PlanCatalog'))
+const DemoRequestForm = lazy(() => import('./DemoRequestForm'))
+const PublicInfoPage = lazy(() => import('./PublicInfoPage'))
+const PrivacyPolicy = lazy(() => import('./PrivacyPolicy'))
+const NotFoundPage = lazy(() => import('./NotFoundPage'))
+
+const pagePaths = {
+  home: '/', plans: '/plans', demo: '/demo', about: '/about', contact: '/contact',
+  'user-manual': '/user-manual', faqs: '/faqs', terms: '/terms',
+  'privacy-policy': '/privacy-policy', login: '/login',
+}
+
+function pageFromPath(pathname) {
+  const page = Object.entries(pagePaths).find(([, path]) => path === pathname)?.[0]
+  return page || (pathname === '/' || pathname === '/index.html' ? 'home' : 'not-found')
+}
 
 const emptyRegistration = {
   registration_token: '',
@@ -46,6 +63,7 @@ function firstRegistrationError(data) {
 }
 
 export default function Login({ onLogin }) {
+  const { theme, toggleTheme } = useTheme()
   const [registrationToken] = useState(() => new URLSearchParams(window.location.search).get('registration_token') || '')
   const resetParams = new URLSearchParams(window.location.search)
   const resetUid = resetParams.get('reset_uid') || ''
@@ -55,14 +73,12 @@ export default function Login({ onLogin }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [registering, setRegistering] = useState(Boolean(registrationToken))
-  const [page, setPage] = useState(registrationToken || (resetUid && resetToken) ? 'login' : 'home')
+  const [page, setPage] = useState(() => registrationToken || (resetUid && resetToken) ? 'login' : pageFromPath(window.location.pathname))
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [websiteIntroVisible, setWebsiteIntroVisible] = useState(() => {
     if (registrationToken || (resetUid && resetToken)) return false
     try { return window.sessionStorage.getItem('auron_website_intro_seen') !== 'true' } catch { return false }
   })
-  const [darkTheme, setDarkTheme] = useState(() => localStorage.getItem('auron_public_theme') !== 'light')
-  const [pendingPublicScroll, setPendingPublicScroll] = useState('')
   const [registration, setRegistration] = useState(() => ({ ...emptyRegistration, registration_token: registrationToken }))
   const [invitationDetails, setInvitationDetails] = useState(null)
   const [forgotOpen, setForgotOpen] = useState(false)
@@ -73,31 +89,29 @@ export default function Login({ onLogin }) {
   const [resetWait, setResetWait] = useState('')
 
   useEffect(() => {
-    localStorage.setItem('auron_public_theme', darkTheme ? 'dark' : 'light')
-  }, [darkTheme])
-
-  useEffect(() => {
     if (!mobileNavOpen) return undefined
     const closeOnEscape = (event) => { if (event.key === 'Escape') setMobileNavOpen(false) }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
   }, [mobileNavOpen])
+
+  useEffect(() => {
+    const updatePage = () => setPage(registrationToken || (resetUid && resetToken) ? 'login' : pageFromPath(window.location.pathname))
+    window.addEventListener('popstate', updatePage)
+    return () => window.removeEventListener('popstate', updatePage)
+  }, [registrationToken, resetUid, resetToken])
 
   const finishWebsiteIntro = useCallback(() => {
     try { window.sessionStorage.setItem('auron_website_intro_seen', 'true') } catch { /* Intro still completes if storage is unavailable. */ }
     setWebsiteIntroVisible(false)
   }, [])
 
-  useEffect(() => {
-    if (!pendingPublicScroll) return undefined
-    const frame = window.requestAnimationFrame(() => {
-      if (pendingPublicScroll === 'plans') document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      else if (pendingPublicScroll === 'demo-request') document.getElementById('demo-request')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      else window.scrollTo({ top: 0, behavior: 'smooth' })
-      setPendingPublicScroll('')
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [page, pendingPublicScroll])
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }) }, [page])
 
   useEffect(() => {
     if (!registrationToken) return
@@ -178,27 +192,24 @@ export default function Login({ onLogin }) {
     setRegistration((current) => ({ ...current, [key]: value }))
   }
   function navigatePublicPage(nextPage) {
-    const destination = nextPage === 'demo' ? 'home' : nextPage
+    const destination = pagePaths[nextPage] ? nextPage : 'not-found'
+    const path = pagePaths[destination] || '/not-found'
+    if (window.location.pathname !== path) window.history.pushState({}, '', path)
     setPage(destination)
     setRegistering(false)
     setMobileNavOpen(false)
     setError('')
-    setPendingPublicScroll(nextPage === 'plans' ? 'plans' : nextPage === 'demo' ? 'demo-request' : 'top')
   }
 
-  return <main className={`public-layout${darkTheme ? ' theme-dark' : ''}`}>
-    <header className={`public-header${mobileNavOpen ? ' public-menu-open' : ''}`}><button type="button" className="public-brand" onClick={() => { if (registrationToken) { setPage('login'); setError(''); return } navigatePublicPage('home') }} aria-label="Auron FIN CRM home">
-      <img src={logoUrl} alt="" /><span><strong>AURON</strong> FIN CRM</span>
-    </button>
-      {!registrationToken && <button type="button" className="public-mobile-menu" aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileNavOpen} aria-controls="public-main-navigation" onClick={() => setMobileNavOpen((open) => !open)}><span /><span /><span /></button>}
-      {registrationToken ? <p className="registration-link-label">Complete your registration</p> : <nav id="public-main-navigation" aria-label="Public navigation">
-        {[['home', 'Home'], ['plans', 'Plans'], ['demo', 'Free demo'], ['about', 'About us'], ['contact', 'Contact us'], ['user-manual', 'User manual']].map(([id, label]) => <button type="button" key={id} className={`public-nav-${id}${page === id ? ' active' : ''}`} aria-current={page === id ? 'page' : undefined} onClick={() => navigatePublicPage(id)}>{label}</button>)}
-        <button type="button" className={`public-login-link${page === 'login' ? ' active' : ''}`} aria-label="Sign in" title="Sign in" onClick={() => navigatePublicPage('login')}><span className="public-avatar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg></span></button>
-        <button type="button" className="public-theme-toggle" aria-label={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={darkTheme} title={darkTheme ? 'Switch to light theme' : 'Switch to dark theme'} onClick={() => setDarkTheme((current) => !current)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none">{darkTheme ? <><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></> : <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z" />}</svg></button>
-      </nav>}
-    </header>
-
-    {resetUid && resetToken ? <section className="public-auth"><h2>Reset password</h2><form onSubmit={submitReset}><p><label>New password<input type="password" autoComplete="new-password" minLength="8" required value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} /></label></p><button type="submit" disabled={busy}>{busy ? 'Resetting…' : 'Set new password'}</button></form>{error && <p role="alert">{error}</p>}{resetMessage && <p role="status">{resetMessage}</p>}</section> : page === 'home' || page === 'plans' ? <LandingPage onNavigate={navigatePublicPage} /> : page === 'privacy-policy' ? <PrivacyPolicy onNavigate={navigatePublicPage} /> : ['about', 'contact', 'user-manual', 'faqs', 'terms'].includes(page) ? <PublicInfoPage page={page} onNavigate={navigatePublicPage} /> : <section className="public-auth">
+  const route = resetUid && resetToken ? 'login' : page
+  let pageContent
+  if (route === 'home') pageContent = <LandingPage onNavigate={navigatePublicPage} />
+  else if (route === 'plans') pageContent = <PlanCatalog onNavigate={navigatePublicPage} />
+  else if (route === 'demo') pageContent = <DemoRequestForm />
+  else if (route === 'about' || route === 'contact' || route === 'user-manual' || route === 'faqs' || route === 'terms') pageContent = <PublicInfoPage page={route} onNavigate={navigatePublicPage} />
+  else if (route === 'privacy-policy') pageContent = <PrivacyPolicy onNavigate={navigatePublicPage} />
+  else if (route === 'not-found') pageContent = <NotFoundPage onNavigate={navigatePublicPage} />
+  else pageContent = <section className="public-auth" id="auth-page">
       <h2>{registering ? 'Complete your organization registration' : 'Sign in to your account'}</h2>
       {!registering ? <form onSubmit={submit}>
         <p><label>Username <input autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></label></p>
@@ -211,8 +222,29 @@ export default function Login({ onLogin }) {
       </form>}
       {error && <p role="alert">{error}</p>}
       {forgotOpen && <div className="reset-confirm-backdrop"><section className="reset-confirm" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title"><h3 id="reset-confirm-title">Request a password reset?</h3><p>Enter the username and email on the same active account. We’ll send a secure link only when both match. Each link is valid for 12 hours, and you can request another after the 12-hour wait.</p><form onSubmit={requestReset}><label>Username<input autoComplete="username" required value={resetUsername} onChange={(event) => setResetUsername(event.target.value)} /></label><label>Registered email<input type="email" autoComplete="email" required value={resetEmail} onChange={(event) => setResetEmail(event.target.value)} /></label><div className="reset-confirm-actions"><button type="button" onClick={() => setForgotOpen(false)}>Cancel</button><button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button></div></form>{resetMessage && <p role="status">{resetMessage}</p>}{resetWait && <p role="alert">{resetWait}</p>}</section></div>}
-    </section>}
-    {page !== 'home' && page !== 'plans' && <PublicSiteFooter onNavigate={navigatePublicPage} />}
+    </section>
+
+  return <div className={`public-layout${theme === 'dark' ? ' theme-dark' : ''}`} data-theme={theme}>
+    <ScrollProgress />
+    <a className="public-skip-link" href="#public-main">Skip to content</a>
+    <header className={`public-header${mobileNavOpen ? ' public-menu-open' : ''}`}><button type="button" className="public-brand" onClick={() => { if (registrationToken) { setPage('login'); setError(''); return } navigatePublicPage('home') }} aria-label="Auron FIN CRM home">
+      <img src={logoUrl} alt="" /><span><strong>AURON</strong> FIN CRM</span>
+    </button>
+      {!registrationToken && <button type="button" className="public-mobile-menu" aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileNavOpen} aria-controls="public-main-navigation" onClick={() => setMobileNavOpen((open) => !open)}><span /><span /><span /></button>}
+      {registrationToken ? <p className="registration-link-label">Complete your registration</p> : <nav id="public-main-navigation" aria-label="Public navigation">
+        {[['home', 'Home'], ['plans', 'Plans'], ['demo', 'Free demo'], ['about', 'About us'], ['contact', 'Contact us'], ['user-manual', 'User manual']].map(([id, label]) => <button type="button" key={id} className={`public-nav-${id}${page === id ? ' active' : ''}`} aria-current={page === id ? 'page' : undefined} onClick={() => navigatePublicPage(id)}>{label}</button>)}
+        <button type="button" className={`public-login-link${page === 'login' ? ' active' : ''}`} onClick={() => navigatePublicPage('login')}>Sign in</button>
+        <button type="button" className="public-demo-cta" onClick={() => navigatePublicPage('demo')}>Request free demo <span aria-hidden="true">↗</span></button>
+        <button type="button" className="public-theme-toggle" aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} aria-pressed={theme === 'dark'} title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none">{theme === 'dark' ? <><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></> : <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z" />}</svg></button>
+      </nav>}
+    </header>
+
+    <div id="public-main" className="public-route-view" key={route}>
+      <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark" /><p>Preparing your workspace…</p></div>}>
+        {resetUid && resetToken ? <section className="public-auth"><h2>Reset password</h2><form onSubmit={submitReset}><p><label>New password<input type="password" autoComplete="new-password" minLength="8" required value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} /></label></p><button type="submit" disabled={busy}>{busy ? 'Resetting…' : 'Set new password'}</button></form>{error && <p role="alert">{error}</p>}{resetMessage && <p role="status">{resetMessage}</p>}</section> : pageContent}
+      </Suspense>
+    </div>
+    <PublicSiteFooter onNavigate={navigatePublicPage} />
     {websiteIntroVisible && page === 'home' && <WebsiteIntro onComplete={finishWebsiteIntro} />}
-  </main>
+  </div>
 }

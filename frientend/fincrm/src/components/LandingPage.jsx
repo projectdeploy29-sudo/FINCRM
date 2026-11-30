@@ -1,209 +1,102 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import logoUrl from '../assets/logo.jpg'
-import dashboardImage from '../assets/features/dashboard.jpeg'
-import pipelineImage from '../assets/features/pipeline.png'
-import reportsImage from '../assets/features/Reports.png'
-import assistantImage from '../assets/features/AI Assistent.png'
-import featuresImage from '../assets/features/key features.png'
-import PlanCatalog from './PlanCatalog'
-import DemoRequestForm from './DemoRequestForm'
-import PublicSiteFooter from './PublicSiteFooter'
+import connectedToolsImage from '../assets/features/key features.png'
+import useMouseParallax from '../hooks/useMouseParallax'
+import useCountUp from '../hooks/useCountUp'
+import Reveal from './Reveal'
 import './LandingPage.css'
 
+const valueCards = [
+  { icon: '↗', tone: 'red', title: 'Move leads forward', body: 'See each opportunity by stage, owner, and next step across the lending journey.' },
+  { icon: '◷', tone: 'indigo', title: 'Keep follow-ups on track', body: 'Bring today’s tasks and customer conversations together so nothing gets lost.' },
+  { icon: '▥', tone: 'teal', title: 'Understand the work', body: 'Review pipeline, payments, and team activity through clear reports.' },
+]
+
 const features = [
-  {
-    icon: '↗',
-    title: 'Move leads forward',
-    description: 'See every lead by stage, keep ownership clear, and follow progress through the lending journey.',
-    tone: 'red',
-  },
-  {
-    icon: '◷',
-    title: 'Keep follow-ups on track',
-    description: 'Bring today’s tasks and customer conversations together so the next step is easy to find.',
-    tone: 'blue',
-  },
-  {
-    icon: '▥',
-    title: 'Understand the work',
-    description: 'Review pipeline, payment activity, and team performance from clear reports and summaries.',
-    tone: 'green',
-  },
+  { name: 'Dashboard', eyebrow: 'ONE CLEAR OVERVIEW', description: 'Start the day with the work that needs attention, a pulse on the pipeline, and today’s follow-ups.' },
+  { name: 'Pipeline', eyebrow: 'LEADS IN MOTION', description: 'Keep ownership and progress visible as every opportunity moves from first contact to a decision.' },
+  { name: 'Reports', eyebrow: 'A VIEW OF THE WORK', description: 'Turn lending activity into useful summaries for your next team conversation.' },
+  { name: 'AI assistant', eyebrow: 'A HELPING HAND', description: 'Ask questions about your workspace and get help finding your next step.' },
+  { name: 'Connected tools', eyebrow: 'THE WHOLE WORKFLOW', description: 'Bring records, messages, follow-ups, payments, and plans into one finance workspace.' },
 ]
 
-const productFeatures = [
-  { title: 'Dashboard overview', description: 'See the work that needs attention, key activity, and pipeline health as soon as you sign in.', image: dashboardImage, tag: '01 · OVERVIEW' },
-  { title: 'Lead pipeline', description: 'Move opportunities through clear stages and keep ownership and next steps visible.', image: pipelineImage, tag: '02 · PIPELINE' },
-  { title: 'Reports that clarify', description: 'Turn lending activity into useful summaries that help your team make informed decisions.', image: reportsImage, tag: '03 · REPORTING' },
-  { title: 'AI assistant', description: 'Get a helping hand finding insights and navigating your finance workspace.', image: assistantImage, tag: '04 · ASSISTANCE' },
-  { title: 'Connected CRM tools', description: 'Bring your everyday customer and team workflows together in one workspace.', image: featuresImage, tag: '05 · WORKSPACE' },
+const modules = [
+  ['Dashboard', 'At a glance, from sign-in to next action.', '◫'], ['Records', 'Customers, leads, teams, and organization details.', '▤'],
+  ['Send', 'Coordinate customer communication.', '↗'], ['Follow-up', 'Plan the next conversation and keep it visible.', '◷'],
+  ['Today', 'Focus on work that is due now.', '◉'], ['Pipeline', 'Follow leads across clear stages.', '⌁'],
+  ['Report', 'Review activity and performance.', '▥'], ['Settings', 'Keep profile and workspace preferences current.', '⚙'],
+  ['My subscription', 'See the plan your organization uses.', '✳'], ['Billing History', 'Review payments and invoices.', '▧'], ['Plans', 'Explore options as your team grows.', '◇'],
 ]
 
-const sidebarOptions = [
-  ['Dashboard', 'A quick view of work, activity, and key numbers.'],
-  ['Records', 'Open organized records for managers, teams, employees, customers, leads, payments, and organization hierarchy.'],
-  ['Send', 'Coordinate messages and customer communication.'],
-  ['Follow-ups', 'Plan and track the next conversation.'],
-  ['Today', 'Focus on tasks and follow-ups due now.'],
-  ['Pipeline', 'See lead progress from first contact to completion.'],
-  ['Report', 'Review team activity and lending performance.'],
-  ['Settings', 'Manage your profile and workspace preferences.'],
-  ['My subscription', 'Review your organization’s current plan and subscription.'],
-  ['Billing history', 'Review payments, invoices, and subscription billing history.'],
-  ['Plans', 'Compare plans available for your organization.'],
-]
-
-function CheckIcon() {
-  return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4L16.5 6" /></svg>
-}
-
-function ProductPreview() {
-  return <div className="landing-preview-wrap" aria-label="Illustration of the Auron FIN CRM workspace">
-    <div className="landing-preview-glow" />
-    <div className="landing-preview-card">
-      <header className="preview-topbar">
-        <div className="preview-brand"><img src={logoUrl} alt="" /><b>AURON FIN CRM</b></div>
-        <span className="preview-period"><i /> Workspace overview</span>
-        <span className="preview-avatar">A</span>
-      </header>
-      <div className="preview-content">
-        <div className="preview-welcome"><div><span>YOUR FINANCE WORKSPACE</span><h2>Good morning, Aarav</h2><p>A clear view of what needs attention.</p></div><span className="preview-date">Today <b>⌄</b></span></div>
-        <div className="preview-metrics">
-          <article><span>Active leads</span><strong>— —</strong><i className="preview-metric-line red-line" /></article>
-          <article><span>Follow-ups due</span><strong>— —</strong><i className="preview-metric-line blue-line" /></article>
-          <article><span>Payments</span><strong>— —</strong><i className="preview-metric-line green-line" /></article>
+function DashboardMockup({ onPointerMove }) {
+  const [leadsRef, leadCount] = useCountUp(128)
+  const [followupsRef, followupCount] = useCountUp(34)
+  const [paymentsRef, paymentCount] = useCountUp(42)
+  return <div className="hero-visual" onPointerMove={onPointerMove}>
+    <div className="hero-visual-glow" />
+    <div className="crm-window" aria-label="Illustrative Auron FIN CRM dashboard">
+      <header className="crm-topbar"><span className="crm-brand"><img src={logoUrl} alt="" /> AURON <i>FIN CRM</i></span><span className="crm-topbar-date">Workspace overview <b>Today⌄</b></span><span className="crm-avatar">A</span></header>
+      <div className="crm-content">
+        <div className="crm-greeting"><span>YOUR FINANCE WORKSPACE</span><h2>Good morning, Aarav</h2><p>Here’s a clear view of what’s moving today.</p></div>
+        <div className="crm-metrics">
+          <article ref={leadsRef}><span>Active leads</span><strong>{leadCount}</strong><small className="crm-up">↗ 12 this week</small><i className="metric-trend trend-red" /></article>
+          <article ref={followupsRef}><span>Follow-ups due</span><strong>{followupCount}</strong><small>Across 3 teams</small><i className="metric-trend trend-indigo" /></article>
+          <article ref={paymentsRef}><span>Payments tracked</span><strong>₹{(paymentCount / 10).toFixed(1)}L</strong><small>Illustrative sample</small><i className="metric-trend trend-teal" /></article>
         </div>
-        <section className="preview-pipeline">
-          <div className="preview-section-title"><div><b>Lead pipeline</b><small>Track progress across stages</small></div><span>View pipeline ↗</span></div>
-          <div className="preview-stage-list">
-            <div><span className="stage-dot stage-red" /><span>New</span><i><b style={{ width: '78%' }} /></i></div>
-            <div><span className="stage-dot stage-blue" /><span>Contacted</span><i><b style={{ width: '58%' }} /></i></div>
-            <div><span className="stage-dot stage-green" /><span>Approved</span><i><b style={{ width: '36%' }} /></i></div>
-          </div>
-        </section>
-        <section className="preview-followup">
-          <span className="preview-followup-icon">✓</span><div><b>Today’s priorities</b><small>Tasks and follow-ups in one place</small></div><span className="preview-followup-arrow">→</span>
-        </section>
+        <div className="crm-detail-grid">
+          <section className="crm-pipeline"><div className="crm-widget-head"><div><b>Lead pipeline</b><small>Progress by stage</small></div><span>•••</span></div><div className="crm-chart-area"><div className="crm-chart-labels"><span>₹8L</span><span>₹4L</span><span>₹0</span></div><svg viewBox="0 0 360 112" role="img" aria-label="Illustrative pipeline trend chart"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#fb7185" stopOpacity=".28"/><stop offset="1" stopColor="#fb7185" stopOpacity="0"/></linearGradient></defs><path className="crm-chart-fill" d="M0 86 C30 72 34 75 60 62 S104 71 130 49 S172 65 202 37 S248 55 275 31 S320 43 360 10 V112 H0Z"/><path className="crm-chart-line" d="M0 86 C30 72 34 75 60 62 S104 71 130 49 S172 65 202 37 S248 55 275 31 S320 43 360 10"/><circle cx="275" cy="31" r="4"/></svg><div className="crm-chart-months"><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div></section>
+          <section className="crm-followups"><div className="crm-widget-head"><div><b>Next follow-ups</b><small>Keep the next step close</small></div><span className="crm-count">3</span></div>{[['SM','Shree Motors','Today · 10:30 AM','red'],['PN','Priya Nair','Today · 1:15 PM','indigo'],['VK','Vikram Kumar','Tomorrow · 9:00 AM','teal']].map(([initials,name,time,tone]) => <div className="crm-followup-row" key={name}><span className={`crm-person ${tone}`}>{initials}</span><span><b>{name}</b><small>{time}</small></span><i>›</i></div>)}</section>
+        </div>
+        <div className="crm-footer-note"><span className="status-dot" /> Illustrative workspace preview <span>India · INR</span></div>
       </div>
-      <span className="preview-caption">Illustrative workspace preview</span>
     </div>
-    <div className="preview-float-card"><span className="preview-float-icon"><CheckIcon /></span><span><b>Next step, made clear</b><small>Keep every conversation moving</small></span></div>
+    <div className="floating-stat stat-leads"><span className="float-icon red">↗</span><span><small>ACTIVE LEADS</small><b>128 <i>+12%</i></b></span></div>
+    <div className="floating-stat stat-followups"><span className="float-icon indigo">◷</span><span><small>FOLLOW-UPS DUE</small><b>34 <i>today</i></b></span></div>
+    <div className="floating-stat stat-payments"><span className="float-icon teal">₹</span><span><small>PAYMENTS TRACKED</small><b>₹4.2L <i>sample</i></b></span></div>
   </div>
 }
 
+function FeaturePreview({ active }) {
+  if (active === 1) return <div className="mock-board">{[['New', 'red', 'Rohan Mehta', '₹2,40,000'], ['In review', 'indigo', 'Maya Finance', '₹5,10,000'], ['Approved', 'teal', 'Karan Shah', '₹1,75,000']].map(([stage,tone,name,amount]) => <div className="mock-board-column" key={stage}><div className="mock-column-title"><i className={tone} />{stage}<span>02</span></div><article><small>PERSONAL LOAN · {tone === 'red' ? 'NEW' : 'UPDATED'}</small><b>{name}</b><strong>{amount}</strong><span>Next follow-up <i>Today</i></span></article><article className="mock-card-muted"><small>BUSINESS LOAN</small><b>Northstar Retail</b><strong>₹3,80,000</strong><span>Owner · A. Kumar</span></article></div>)}</div>
+  if (active === 2) return <div className="mock-report"><div className="mock-report-score"><span>COLLECTION OVERVIEW</span><strong>₹18.6L</strong><small><i>↗ 8.4%</i> this month</small></div><svg viewBox="0 0 520 190" role="img" aria-label="Illustrative monthly collection report"><path d="M20 152 C72 136 90 105 135 117 S213 72 257 97 S334 45 380 65 S451 28 500 22" fill="none" stroke="#14b8a6" strokeWidth="4" strokeLinecap="round"/><path d="M20 163 C72 157 90 142 135 147 S213 112 257 129 S334 105 380 112 S451 86 500 92" fill="none" stroke="#6366f1" strokeWidth="3" strokeLinecap="round" strokeDasharray="7 8"/><path d="M20 20H500M20 66H500M20 112H500M20 158H500" stroke="currentColor" opacity=".09"/><g fill="currentColor" opacity=".55" fontSize="11"><text x="22" y="184">Aug</text><text x="136" y="184">Sep</text><text x="252" y="184">Oct</text><text x="368" y="184">Nov</text><text x="480" y="184">Dec</text></g></svg><div className="mock-legend"><span><i className="teal"/>Collected</span><span><i className="indigo"/>Expected</span></div></div>
+  if (active === 3) return <div className="mock-ai"><span className="mock-ai-mark">✳</span><div className="mock-ai-chat"><small>AURON ASSISTANT</small><p>Which leads need a follow-up today?</p><div><i>✳</i><span>34 follow-ups are due today. 12 are high priority. Want to review them by team or due time?<b className="typing-cursor" /></span></div><button type="button">Show high priority <span>↗</span></button></div></div>
+  if (active === 4) return <div className="mock-connected"><div className="mock-connected-orbit"><span>FIN<br/>CRM</span><i className="connected-node node-one">↗</i><i className="connected-node node-two">◷</i><i className="connected-node node-three">₹</i><i className="connected-node node-four">▥</i></div><div><span className="preview-eyebrow">ONE WORKSPACE</span><h3>Every next step, connected.</h3><p>Customer records, messages, follow-ups, payments, and reports work together in context.</p><img src={connectedToolsImage} loading="lazy" alt="Auron CRM tools overview" /></div></div>
+  return <div className="mock-dashboard"><div className="mock-dashboard-sidebar"><b>AURON</b>{['Overview','My tasks','Leads','Payments','Reports'].map((item,index) => <span className={index === 0 ? 'selected' : ''} key={item}><i>{['◫','◷','↗','₹','▥'][index]}</i>{item}</span>)}</div><div className="mock-dashboard-main"><div className="mock-dashboard-heading"><span><small>MONDAY, 30 NOVEMBER</small><b>Your work, at a glance.</b></span><i>Today⌄</i></div><div className="mock-kpis"><span><small>OPEN LEADS</small><b>128 <i>↗ 12%</i></b></span><span><small>DUE TODAY</small><b>34 <i>Across teams</i></b></span><span><small>COLLECTIONS</small><b>₹4.2L <i>Sample</i></b></span></div><div className="mock-dashboard-bottom"><div><span>Pipeline activity</span><div className="mock-bars">{[36,52,43,72,55,86,66,97,72,89,62,100].map((height,index)=><i key={index} style={{height:`${height}%`}} />)}</div></div><div><span>Today’s focus</span>{[['Verify documents','10:30 AM'],['Call Priya Nair','1:15 PM'],['Review repayments','3:00 PM']].map(([task,time])=><p key={task}><i/>{task}<small>{time}</small></p>)}</div></div></div></div>
+}
+
+function FeatureShowcase() {
+  const [active, setActive] = useState(0)
+  return <section className="home-showcase" aria-labelledby="showcase-heading">
+    <Reveal className="section-heading"><span className="eyebrow">TOOLS FOR THE WORK BEHIND EVERY DECISION</span><h2 id="showcase-heading">One clear space for <em>every next step.</em></h2><p>See how the everyday pieces of lending work fit together.</p></Reveal>
+    <div className="showcase-shell">
+      <div className="showcase-tabs" role="tablist" aria-label="CRM features">{features.map((feature,index)=><button type="button" role="tab" id={`feature-tab-${index}`} aria-controls="feature-panel" aria-selected={active===index} className={active===index?'active':''} key={feature.name} onClick={()=>setActive(index)}><span>0{index+1}</span><b>{feature.name}</b><i>↗</i></button>)}</div>
+      <div className="showcase-panel" id="feature-panel" role="tabpanel" aria-labelledby={`feature-tab-${active}`} key={active}><div className="showcase-panel-head"><span>{features[active].eyebrow}</span><i><b/> PRODUCT PREVIEW</i></div><FeaturePreview active={active}/><p>{features[active].description}</p></div>
+    </div>
+  </section>
+}
+
 export default function LandingPage({ onNavigate }) {
-  const [activeFeature, setActiveFeature] = useState(0)
-  const [orbitOpen, setOrbitOpen] = useState(false)
-  const sidebarTourRef = useRef(null)
-  useEffect(() => {
-    const root = document.querySelector('.public-home')
-    if (!root) return undefined
-    const section = sidebarTourRef.current
-    const targets = root.querySelectorAll([
-      '.landing-hero-copy', '.landing-preview-wrap', '.landing-capabilities .landing-section-heading',
-      '.landing-feature-card', '.landing-showcase .landing-section-heading', '.feature-orbit',
-      '.showcase-layout', '.landing-sidebar-tour', '.landing-workflow', '.landing-plans',
-      '.landing-demo-section', '.landing-bottom-cta', '.landing-footer',
-    ].join(','))
-    const showAll = () => targets.forEach((target) => target.classList.add('is-in-view'))
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      showAll()
-      section?.classList.add('is-visible')
-      return undefined
-    }
-    root.dataset.scrollMotion = 'ready'
-    targets.forEach((target, index) => {
-      target.style.setProperty('--reveal-delay', `${Math.min(index % 6, 5) * 70}ms`)
-    })
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return
-        entry.target.classList.add('is-in-view')
-        if (entry.target === section) section.classList.add('is-visible')
-        observer.unobserve(entry.target)
-      })
-    }, { threshold: 0.03, rootMargin: '0px 0px -4% 0px' })
-    targets.forEach((target) => observer.observe(target))
-    return () => {
-      observer.disconnect()
-      delete root.dataset.scrollMotion
-    }
-  }, [])
+  const parallax = useMouseParallax()
   return <main className="public-home">
-    <section className="landing-hero">
-      <div className="landing-hero-copy">
-        <p className="landing-eyebrow"><span /> FINANCE WORKFLOWS, CONNECTED</p>
-        <h1>Bring every lending relationship into <em>focus.</em></h1>
-        <p className="landing-lede">Auron FIN CRM helps your team manage leads, customer follow-ups, repayment activity, and performance from one organized workspace.</p>
-        <div className="landing-hero-actions">
-          <button type="button" className="landing-primary" onClick={() => onNavigate('plans')}>Explore plans <span>↗</span></button>
-          <button type="button" className="landing-secondary" onClick={() => onNavigate('demo')}>Request a free demo</button>
-          <button type="button" className="landing-secondary" onClick={() => onNavigate('login')}>Sign in to Auron FIN CRM</button>
-        </div>
-        <div className="landing-trust-line"><span><CheckIcon /> Clear ownership</span><i /><span><CheckIcon /> Practical follow-ups</span><i /><span><CheckIcon /> Useful reporting</span></div>
-      </div>
-      <ProductPreview />
+    <section className="home-hero">
+      <div className="hero-atmosphere"><i/><i/><span/></div>
+      <Reveal className="hero-copy"><span className="hero-kicker"><i/> FINANCE WORKFLOWS, CONNECTED</span><h1>Bring every lending relationship into <em>focus.</em></h1><p>Auron FIN CRM helps finance teams manage leads, follow-ups, repayment activity, and performance from one organized workspace.</p><div className="hero-actions"><button type="button" className="button-primary" onClick={()=>onNavigate('plans')}>Explore plans <span>↗</span></button><button type="button" className="button-quiet" onClick={()=>onNavigate('demo')}>Request a free demo <span>→</span></button></div><div className="hero-proof"><span><i>✓</i> Clear ownership</span><b/><span><i>✓</i> Practical follow-ups</span><b/><span><i>✓</i> Useful reporting</span></div></Reveal>
+      <DashboardMockup onPointerMove={parallax}/>
+      <span className="hero-footnote">BUILT FOR LENDING TEAMS ACROSS INDIA <i/> INR · ASIA/KOLKATA</span>
     </section>
 
-    <section className="landing-capabilities" id="features">
-      <div className="landing-section-heading"><p className="landing-eyebrow">BUILT AROUND YOUR WORK</p><h2>From first conversation to confident decisions.</h2><p>Keep the details connected, so your team can spend less time searching and more time moving work forward.</p></div>
-      <div className="landing-feature-grid">{features.map((feature, index) => <article className="landing-feature-card" key={feature.title}>
-        <span className={`landing-feature-icon ${feature.tone}`}>{feature.icon}</span><span className="landing-feature-number">0{index + 1}</span>
-        <h3>{feature.title}</h3><p>{feature.description}</p><span className="landing-feature-rule" />
-      </article>)}</div>
-    </section>
+    <section className="keyword-marquee" aria-label="Auron FIN CRM features"><div className="marquee-track">{Array.from({length:2},(_,repeat)=><div key={repeat} aria-hidden={repeat===1}>{['Lead ownership','Follow-up clarity','Payment context','Team visibility','Reports that explain','11 connected work areas'].map((item,index)=><span key={`${item}-${index}`}>{item}<i>✳</i></span>)}</div>)}</div></section>
 
-    <section className="landing-showcase" aria-labelledby="landing-showcase-title">
-      <div className="landing-section-heading"><p className="landing-eyebrow">A CLOSER LOOK</p><h2 id="landing-showcase-title">Tools for the work behind every decision.</h2><p>Choose a feature to see how Auron FIN CRM brings your daily work into focus.</p></div>
-      <div className={`feature-orbit${orbitOpen ? ' is-open' : ''}`}>
-        <div className="feature-orbit-rings" aria-hidden="true"><i /><i /><i /></div>
-        <button type="button" className="feature-orbit-core" aria-expanded={orbitOpen} aria-label={orbitOpen ? 'Hide workspace features' : 'Explore Auron FIN CRM features'} onClick={() => setOrbitOpen((open) => !open)}><span className="feature-orbit-core-glow" /><img src={logoUrl} alt="" /><strong>AURON<br />FIN CRM</strong><span className="feature-orbit-core-prompt">{orbitOpen ? 'Tap to close' : 'Explore features'}</span></button>
-        <div className="feature-orbit-items">{sidebarOptions.map(([title, description], index) => <article className="feature-orbit-item" key={title} style={{ '--orbit-index': index, '--orbit-total': sidebarOptions.length, '--orbit-delay': `${index * 65}ms` }} tabIndex={orbitOpen ? 0 : -1} aria-label={`${title}: ${description}`}><span className="feature-orbit-dot" /><span className="feature-orbit-label">{title}</span><span className="feature-orbit-description">{description}</span></article>)}</div>
-        <p className="feature-orbit-hint">{orbitOpen ? 'Hover or focus on any feature to see what it does' : 'Click to explore all workspace features'}</p>
-      </div>
-      <div className="showcase-layout">
-        <div className="showcase-feature-list" role="tablist" aria-label="CRM features">
-          {productFeatures.map((feature, index) => <button type="button" role="tab" aria-selected={activeFeature === index} aria-controls="showcase-preview" id={`showcase-tab-${index}`} className={`showcase-feature-button${activeFeature === index ? ' active' : ''}`} key={feature.title} onClick={() => setActiveFeature(index)}>
-            <span className="showcase-feature-index">0{index + 1}</span><span className="showcase-feature-copy"><strong>{feature.title}</strong><small>{feature.description}</small></span><span className="showcase-feature-arrow" aria-hidden="true">↗</span>
-          </button>)}
-        </div>
-        <div className="showcase-preview" id="showcase-preview" role="tabpanel" aria-labelledby={`showcase-tab-${activeFeature}`} key={activeFeature}>
-          <div className="showcase-preview-top"><span>{productFeatures[activeFeature].tag}</span><i><b /> FEATURE PREVIEW</i></div>
-          <div className="showcase-image-frame"><img src={productFeatures[activeFeature].image} alt={`${productFeatures[activeFeature].title} feature preview`} /></div>
-          <div className="showcase-preview-caption"><strong>{productFeatures[activeFeature].title}</strong><span>Designed to keep your team moving.</span></div>
-        </div>
-      </div>
-    </section>
+    <section className="home-values"><Reveal className="section-heading"><span className="eyebrow">BUILT AROUND YOUR WORK</span><h2>Move from first conversation to <em>confident decisions.</em></h2><p>Keep important details connected so everyone knows what happened and what comes next.</p></Reveal><div className="value-grid">{valueCards.map((card,index)=><Reveal className="value-card" key={card.title} delay={index*90}><span className={`value-icon ${card.tone}`}>{card.icon}</span><small>0{index+1} / THE ADVANTAGE</small><h3>{card.title}</h3><p>{card.body}</p><i className="card-arrow">↗</i></Reveal>)}</div></section>
 
-    <section className="landing-sidebar-tour" aria-labelledby="sidebar-tour-title" ref={sidebarTourRef}>
-      <div className="sidebar-tour-heading"><p className="landing-eyebrow">EVERYTHING IN ITS PLACE</p><h2 id="sidebar-tour-title">A clear path through your work.</h2><p>Each area of your workspace has a purpose. Follow the markers to see what your team can do.</p></div>
-      <div className="sidebar-tour-list">{sidebarOptions.map(([title, description], index) => <article className="sidebar-tour-item" key={title} style={{ '--tour-delay': `${index * 150}ms` }}><span className="sidebar-tour-check"><CheckIcon /></span><span className="sidebar-tour-text"><strong>{title}</strong><small>{description}</small></span><span className="sidebar-tour-number">{String(index + 1).padStart(2, '0')}</span></article>)}</div>
-    </section>
+    <FeatureShowcase />
 
-    <section className="landing-workflow">
-      <div className="workflow-copy"><p className="landing-eyebrow">A CONNECTED WAY TO WORK</p><h2>Know what happened. Know what comes next.</h2><p>Auron FIN CRM brings the everyday pieces of lending operations into one view—from assigning leads to reviewing payment and follow-up activity.</p><button type="button" className="landing-text-link" onClick={() => onNavigate('plans')}>Find a plan for your team <span>→</span></button></div>
-      <div className="workflow-steps" aria-label="Auron FIN CRM workflow">
-        {[['01', 'Capture', 'Keep customer and lead records organized.'], ['02', 'Coordinate', 'Assign owners and plan the next follow-up.'], ['03', 'Review', 'See pipeline and payment activity in reports.']].map(([number, title, description], index) => <article className="workflow-step" key={number}>
-          <span className="workflow-step-number">{number}</span><div className="workflow-step-copy"><b>{title}</b><p>{description}</p></div>{index < 2 && <span className="workflow-connector" aria-hidden="true">↓</span>}
-        </article>)}
-      </div>
-    </section>
+    <section className="module-journey"><Reveal className="module-intro"><span className="eyebrow">EVERYTHING IN ITS PLACE</span><h2>A clear path through <em>your work.</em></h2><p>Each area of your workspace has a purpose. Find the right details and the next action without losing your place.</p><div className="journey-note"><span>11</span><small>connected tools<br/>one shared workspace</small></div></Reveal><div className="module-grid">{modules.map(([name,description,icon],index)=><Reveal className="module-card" delay={(index%4)*45} key={name}><span className="module-number">{String(index+1).padStart(2,'0')}</span><i>{icon}</i><b>{name}</b><p>{description}</p></Reveal>)}</div></section>
 
-    <section className="landing-plans" id="plans" aria-labelledby="landing-plans-title">
-      <div className="landing-section-heading">
-        <p className="landing-eyebrow">PLANS FOR EVERY STAGE</p>
-        <h2 id="landing-plans-title">The right workspace for your team.</h2>
-        <p>Compare plans and choose the capacity that fits your organization.</p>
-      </div>
-      <PlanCatalog />
-    </section>
+    <section className="home-stepper"><Reveal className="section-heading"><span className="eyebrow">A CONNECTED WAY TO WORK</span><h2>Know what happened.<br/><em>Know what comes next.</em></h2><p>Move through the customer journey with one view from the first record to the team review.</p></Reveal><div className="stepper-track"><span className="stepper-progress"/><div className="stepper-steps">{[['01','Capture','Keep customer and lead records organized.','↗'],['02','Coordinate','Assign owners and plan the next follow-up.','◷'],['03','Review','See pipeline and payment activity in reports.','▥']].map(([number,title,description,icon],index)=><Reveal className="stepper-step" delay={index*130} key={number}><span className="stepper-icon">{icon}</span><small>STEP {number}</small><h3>{title}</h3><p>{description}</p></Reveal>)}</div></div></section>
 
-    <DemoRequestForm />
+    <section className="teaser-grid"><Reveal className="teaser-card plans-teaser"><span className="eyebrow">PLANS FOR YOUR NEXT STAGE</span><h2>The right workspace<br/>for your team.</h2><p>Compare capacity and features from our live plan catalog. Pricing is always current with the backend.</p><button type="button" className="button-primary" onClick={()=>onNavigate('plans')}>Explore plans <span>↗</span></button><div className="teaser-orbit teaser-orbit-red"><i/><i/><i/></div></Reveal><Reveal className="teaser-card demo-teaser" delay={100}><span className="eyebrow">14 DAYS · NO PAYMENT REQUIRED</span><h2>See your work<br/>in a clearer light.</h2><p>Request a demo workspace with staff accounts, lead records, and AI tokens to explore.</p><button type="button" className="button-light" onClick={()=>onNavigate('demo')}>Request a free demo <span>→</span></button><div className="demo-perks"><span>2 staff accounts</span><i/><span>2 lead records</span><i/><span>50 AI tokens</span></div></Reveal></section>
 
-    <section className="landing-bottom-cta">
-      <div><p className="landing-eyebrow">YOUR TEAM’S NEXT STEP STARTS HERE</p><h2>Make the whole customer journey easier to see.</h2></div>
-      <div><button type="button" className="landing-primary" onClick={() => onNavigate('plans')}>View plans <span>↗</span></button><button type="button" className="landing-cta-login" onClick={() => onNavigate('login')}>Already have an account? Sign in</button></div>
-    </section>
-    <PublicSiteFooter onNavigate={onNavigate} />
+    <section className="home-final-cta"><div><span className="eyebrow">YOUR TEAM’S NEXT STEP STARTS HERE</span><h2>Bring every lending relationship into <em>focus.</em></h2><p>One workspace for the people, follow-ups, and decisions that move lending forward.</p></div><div className="final-cta-actions"><button type="button" className="button-primary" onClick={()=>onNavigate('demo')}>See Auron in action <span>↗</span></button><button type="button" className="button-quiet" onClick={()=>onNavigate('login')}>Already have an account? Sign in</button></div></section>
   </main>
 }
