@@ -158,7 +158,10 @@ export default function AppShell({ user, modules, activeModule, dateRange, onDat
 
   function updateActivePill() {
     const nav = navScrollRef.current
-    const activeItem = nav?.querySelector('[aria-current="page"]')
+    const activeRecord = records.some(([id]) => id === activeModule)
+    const activeItem = activeRecord && (!recordsOpen || sidebarCollapsed)
+      ? recordsMenuRef.current?.querySelector('.records-nav-toggle')
+      : nav?.querySelector('[aria-current="page"]')
     if (!nav || !activeItem) { setActivePill({ top: 0, height: 0 }); return }
     const navRect = nav.getBoundingClientRect()
     const activeRect = activeItem.getBoundingClientRect()

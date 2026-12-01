@@ -230,8 +230,8 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
     alt={screenshot.alt}
     loading="lazy"
     decoding="async"
-    width={mode === 'desktop' ? 1858 : 268}
-    height={mode === 'desktop' ? 980 : 560}
+    width={mode === 'desktop' ? 1858 : 1376}
+    height={mode === 'desktop' ? 980 : 3040}
     onError={() => onImageError(imageId)}
     style={hotspot ? {
       transformOrigin: `${hotspot.x + hotspot.w / 2}% ${hotspot.y + hotspot.h / 2}%`,
@@ -239,13 +239,11 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
     } : undefined}
   />
 
-  const screen = <div className={`manual-device-screen is-${mode}`}>
-    {image}
-    {debugEnabled ? debugHotspots.map((item, index) => {
+  const hotspotOverlays = debugEnabled ? debugHotspots.map((item, index) => {
       const marker = item.hotspot[mode]
       return <span key={item.id} className={`manual-hotspot is-debug${item.id === step?.id ? ' is-current' : ''}`} style={{ left: `${marker.x}%`, top: `${marker.y}%`, width: `${marker.w}%`, height: `${marker.h}%` }}><b>{String(index + 1)}</b></span>
-    }) : hotspot && <span className="manual-hotspot" style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%`, width: `${hotspot.w}%`, height: `${hotspot.h}%` }} />}
-  </div>
+    }) : hotspot && <span className="manual-hotspot" style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%`, width: `${hotspot.w}%`, height: `${hotspot.h}%` }} />
+  const screen = <div className={`manual-device-screen is-${mode}`}>{image}{hotspotOverlays}</div>
   const browserAddress = screenshot?.pageTitle ? `app.auronfincrm.com/${screenshot.pageTitle.toLowerCase().replaceAll(' ', '-')}` : 'app.auronfincrm.com/workspace'
 
   return <figure className={`manual-device-figure is-${mode}`}>
@@ -253,14 +251,7 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
       <div className="manual-browser-chrome"><span className="manual-window-dots"><i /><i /><i /></span><span className="manual-browser-address">{browserAddress}</span><span className="manual-browser-lock" aria-hidden="true">⌑</span></div>
       {screen}
       <span className="manual-laptop-base" aria-hidden="true" />
-    </div> : <div className="manual-phone">
-      <span className="manual-phone-button manual-phone-button-volume" aria-hidden="true" /><span className="manual-phone-button manual-phone-button-power" aria-hidden="true" />
-      <div className="manual-phone-screen">
-        <div className="manual-android-statusbar" aria-hidden="true"><span>9:41</span><span className="manual-android-camera" /><svg viewBox="0 0 38 14" fill="none"><path d="M2 12V9m5 3V6m5 6V3"/><path d="M16 5.5a6 6 0 0 1 8.5 0M18.5 8a2.5 2.5 0 0 1 3.5 0"/><rect x="28" y="3" width="8" height="9" rx="2"/><path d="M31 1.5h2"/><path d="M30.5 5.5h3v4h-3z" fill="currentColor" stroke="none"/></svg></div>
-        {screen}
-        <div className="manual-android-navigation" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5"/></svg><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/></svg></div>
-      </div>
-    </div>}
+    </div> : <div className="manual-mobile-artwork">{image}{hotspotOverlays}</div>}
     <figcaption className="manual-frame-caption" aria-live="polite">
       <span>{screenshot.pageTitle}</span>
       <strong>{step?.caption || step?.title}</strong>

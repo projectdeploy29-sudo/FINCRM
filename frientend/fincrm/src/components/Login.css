@@ -31,6 +31,7 @@
 .public-auth form .login-password-field{display:grid;gap:6px;margin:12px 0}
 .login-password-control{position:relative;display:block;margin-top:0}
 .public-auth form .login-password-control input{min-height:44px;margin-top:0;padding-right:48px}
+.public-auth form .login-password-control input::-ms-reveal,.public-auth form .login-password-control input::-ms-clear{display:none}
 .public-auth form .login-password-control .password-visibility-toggle{position:absolute;top:50%;right:7px;z-index:1;display:grid;width:32px;height:32px;min-height:32px;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-muted);line-height:1;transform:translateY(-50%);transition:background .18s ease,color .18s ease}
 .public-auth form .login-password-control .password-visibility-toggle svg{display:block;width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .public-auth form .login-password-control .password-visibility-toggle:hover{border:0;background:var(--surface-2);color:var(--text)}
