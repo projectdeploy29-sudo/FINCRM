@@ -369,6 +369,7 @@
   .manual-step-content>p { font-size: 9px; }
   .manual-device-figure { gap: 10px; }
   .manual-device-figure.is-desktop .manual-laptop { max-width: 100%; }
+  .manual-device-figure.is-mobile .manual-mobile-artwork { width: min(40vw,405px); }
   .manual-frame-caption strong { font-size: 9px; }
   .manual-requirements-grid,.manual-role-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
   .manual-requirement-card,.manual-role-card { gap: 8px; padding: 10px; border-radius: 11px; }
