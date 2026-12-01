@@ -31,11 +31,10 @@
 .public-auth form .login-password-field{display:grid;gap:6px;margin:12px 0}
 .login-password-control{position:relative;display:block;margin-top:0}
 .public-auth form .login-password-control input{min-height:44px;margin-top:0;padding-right:48px}
-.password-visibility-toggle{position:absolute;top:50%;right:5px;display:grid;width:36px;height:36px;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-muted);transform:translateY(-50%);transition:background .18s ease,color .18s ease}
-.password-visibility-toggle svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.password-visibility-toggle:hover{border:0;background:var(--surface);color:var(--text)}
-.theme-dark .public-auth .password-visibility-toggle{background:transparent;color:var(--text-muted)}
-.theme-dark .public-auth .password-visibility-toggle:hover{background:var(--surface);color:var(--text-on-contrast)}
+.public-auth form .login-password-control .password-visibility-toggle{position:absolute;top:50%;right:7px;z-index:1;display:grid;width:32px;height:32px;min-height:32px;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-muted);line-height:1;transform:translateY(-50%);transition:background .18s ease,color .18s ease}
+.public-auth form .login-password-control .password-visibility-toggle svg{display:block;width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.public-auth form .login-password-control .password-visibility-toggle:hover{border:0;background:var(--surface-2);color:var(--text)}
+.public-auth form .login-password-control .password-visibility-toggle:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .public-auth form button[type=submit]{justify-self:start;background:var(--accent-blue-solid);color:var(--text-on-contrast);border-color:var(--status-info-border)}
 .public-auth [role=alert]{color:var(--brand-text);background:var(--brand-soft);padding:12px;border-radius:9px;overflow-wrap:anywhere}
 .forgot-password-link{justify-self:start!important;width:auto!important;padding:8px 0!important;background:transparent!important;border:0!important;color:var(--accent-blue-text)!important}
