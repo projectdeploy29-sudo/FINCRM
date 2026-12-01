@@ -362,6 +362,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'enterprise_inquiry': '10/hour',
         'demo_request': '10/hour',
+        'contact_inquiry': '10/hour',
     },
 }
 

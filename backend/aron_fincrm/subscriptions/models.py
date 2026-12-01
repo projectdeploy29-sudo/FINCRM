@@ -271,6 +271,29 @@ class EnterpriseInquiry(models.Model):
         ordering = ["-created_at"]
 
 
+class ContactInquiry(models.Model):
+    class Status(models.TextChoices):
+        NEW = 'new', 'New'
+        CONTACTED = 'contacted', 'Contacted'
+        CLOSED = 'closed', 'Closed'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=200)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30)
+    organization_name = models.CharField(max_length=200, blank=True)
+    website = models.URLField(max_length=500, blank=True)
+    inquiry_note = models.TextField()
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.NEW, db_index=True)
+    admin_notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'subscriptions_contactinquiry'
+        ordering = ['-created_at']
+
+
 class DemoRequest(models.Model):
     class Status(models.TextChoices):
         PENDING = 'pending', 'Pending'

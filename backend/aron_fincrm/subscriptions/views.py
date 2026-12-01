@@ -20,7 +20,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.permissions import IsAuthenticated
-from subscriptions.models import AIAssistantUsage, DemoRequest, EnterpriseInquiry, Plan, Subscription, Payment, PlanCheckout, SubscriptionPlatformSettings
+from subscriptions.models import AIAssistantUsage, ContactInquiry, DemoRequest, EnterpriseInquiry, Plan, Subscription, Payment, PlanCheckout, SubscriptionPlatformSettings
 from subscriptions.configuration import is_subscription_checkout_enabled
 from subscriptions.serializers import (
     PlanSerializer,
@@ -30,6 +30,8 @@ from subscriptions.serializers import (
     PlanCheckoutVerificationSerializer,
     EnterpriseInquirySerializer,
     EnterpriseInquiryAdminSerializer,
+    ContactInquirySerializer,
+    ContactInquiryAdminSerializer,
     DemoRequestSerializer,
     EnterprisePlanCreationSerializer,
     EnterprisePlanAdminSerializer,
@@ -669,6 +671,43 @@ class PaymentDocumentDownloadView(APIView):
 class IsFinCRMAdministrator(BasePermission):
     def has_permission(self, request, view):
         return bool(request.user and request.user.is_authenticated and request.user.is_superuser)
+
+
+class ContactInquiryCreateView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'contact_inquiry'
+
+    def post(self, request):
+        serializer = ContactInquirySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if serializer.validated_data.get('fax', '').strip():
+            return Response(
+                {'detail': 'Your message was received. Our team will contact you soon.'},
+                status=status.HTTP_201_CREATED,
+            )
+        serializer.save()
+        return Response(
+            {'detail': 'Your message was received. Our team will contact you soon.'},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ContactInquiryManagementView(APIView):
+    permission_classes = [IsFinCRMAdministrator]
+
+    def get(self, request):
+        inquiries = ContactInquiry.objects.all()
+        return Response({'inquiries': ContactInquiryAdminSerializer(inquiries, many=True).data})
+
+    def patch(self, request, inquiry_id=None):
+        inquiry = ContactInquiry.objects.filter(pk=inquiry_id).first()
+        if not inquiry:
+            return Response({'detail': 'Contact inquiry not found.'}, status=status.HTTP_404_NOT_FOUND)
+        serializer = ContactInquiryAdminSerializer(inquiry, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response({'detail': 'Contact inquiry updated.', 'inquiry': serializer.data})
 
 
 class DemoRequestManagementView(APIView):

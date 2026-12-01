@@ -15,6 +15,7 @@ import AIAssistant from './components/AIAssistant'
 import EnterpriseCheckoutPage from './components/EnterpriseCheckoutPage'
 import EnterpriseManagementPage from './components/EnterpriseManagementPage'
 import DemoRequestsManagementPage from './components/DemoRequestsManagementPage'
+import ContactInquiriesManagementPage from './components/ContactInquiriesManagementPage'
 import SubscriptionPlanManagementPage from './components/SubscriptionPlanManagementPage'
 import PostLoginLoading from './components/PostLoginLoading'
 import BrandFooter from './components/BrandFooter'
@@ -78,14 +79,14 @@ function PlatformAdminShell({ user, activeModule, onNavigate, onSignOut, childre
       </button>
       <p className="org-name">Platform administration</p>
       <nav aria-label="Platform administration" className="main-nav">
-        {[['enterprise-management', 'Enterprise enquiries'], ['demo-requests', 'Demo'], ['edit-plans', 'Edit plans']].map(([id, label]) => <button type="button" key={id} className={activeModule === id ? 'active' : ''} aria-current={activeModule === id ? 'page' : undefined} onClick={() => navigate(id)}>{label}</button>)}
+        {[['enterprise-management', 'Enterprise enquiries'], ['demo-requests', 'Demo'], ['contact-inquiries', 'Contact inbox'], ['edit-plans', 'Edit plans']].map(([id, label]) => <button type="button" key={id} className={activeModule === id ? 'active' : ''} aria-current={activeModule === id ? 'page' : undefined} onClick={() => navigate(id)}>{label}</button>)}
       </nav>
       <div className="sidebar-bottom">
         <button type="button" className="profile-settings-button" onClick={() => navigate('settings')} aria-label="Open settings"><span className="profile-avatar">{(user?.user?.username || user?.username || 'A').slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{user?.user?.username || user?.username || 'Administrator'}</strong><span>Platform administrator</span></span></button>
         <button type="button" className="signout-button" onClick={onSignOut} aria-label="Sign out" title="Sign out">↗</button>
       </div>
     </aside>
-    <section className="app-content"><header className="mobile-topbar"><button type="button" className="mobile-menu-toggle" aria-label="Open menu" aria-expanded={mobileMenuOpen} aria-controls="mobile-primary-menu" onClick={() => setMobileMenuOpen(true)}><span /><span /><span /></button><div className="mobile-topbar-title"><span>AURON FIN CRM</span><strong>{activeModule === 'edit-plans' ? 'Edit plans' : activeModule === 'demo-requests' ? 'Demo requests' : activeModule === 'settings' ? 'Settings' : 'Enterprise enquiries'}</strong></div></header>{children}<BrandFooter className="app-brand-footer" /></section>
+    <section className="app-content"><header className="mobile-topbar"><button type="button" className="mobile-menu-toggle" aria-label="Open menu" aria-expanded={mobileMenuOpen} aria-controls="mobile-primary-menu" onClick={() => setMobileMenuOpen(true)}><span /><span /><span /></button><div className="mobile-topbar-title"><span>AURON FIN CRM</span><strong>{activeModule === 'edit-plans' ? 'Edit plans' : activeModule === 'demo-requests' ? 'Demo requests' : activeModule === 'contact-inquiries' ? 'Contact inbox' : activeModule === 'settings' ? 'Settings' : 'Enterprise enquiries'}</strong></div></header>{children}<BrandFooter className="app-brand-footer" /></section>
   </main>
 }
 
@@ -191,7 +192,7 @@ export default function App() {
   const active = visibleModules.find((module) => module.id === activeModule) || visibleModules[0]
   if (isSuperAdmin) return <>
     <PlatformAdminShell user={profile} activeModule={activeModule} onNavigate={setActiveModule} onSignOut={signOut}>
-      <div className="page-transition" key={activeModule}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : activeModule === 'edit-plans' ? <SubscriptionPlanManagementPage api={api} /> : activeModule === 'demo-requests' ? <DemoRequestsManagementPage api={api} /> : <EnterpriseManagementPage api={api} />}</div>
+      <div className="page-transition" key={activeModule}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : activeModule === 'edit-plans' ? <SubscriptionPlanManagementPage api={api} /> : activeModule === 'demo-requests' ? <DemoRequestsManagementPage api={api} /> : activeModule === 'contact-inquiries' ? <ContactInquiriesManagementPage api={api} /> : <EnterpriseManagementPage api={api} />}</div>
     </PlatformAdminShell>
     {showPostLoginLoading && <PostLoginLoading user={profile} />}
   </>

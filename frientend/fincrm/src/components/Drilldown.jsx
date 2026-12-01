@@ -76,6 +76,7 @@ function detailGroups(record) {
 export default function Drilldown({ api, target, onClose }) {
   const [stack, setStack] = useState([target])
   const [result, setResult] = useState(null)
+  const [raised, setRaised] = useState(false)
   const entered = useSidePanelEntrance()
   const current = stack[stack.length - 1]
   const data = result?.target === current ? result.data : null
@@ -177,11 +178,12 @@ export default function Drilldown({ api, target, onClose }) {
   const pushLead = (item) => setStack((items) => [...items, { kind: 'lead-detail', id: item.id, title: item.contact_name || 'Lead details', dateRange: current.dateRange }])
   const section = (title, items, label) => <div className="drill-section" key={title}><h4>{title}</h4>{items?.length ? items.map((item) => <div className="drill-history" key={item.id || `${title}-${label(item)}`}><b>{label(item)}</b><span>{item.status ? titleCase(item.status) : ''} {item.due_date || item.payment_date || item.scheduled_at || ''}</span></div>) : <p className="muted">No {title.toLowerCase()} found.</p>}</div>
 
-  return <div className={`drill-backdrop${entered ? ' is-entered' : ''}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+  return <div className={`drill-backdrop${entered ? ' is-entered' : ''}${raised ? ' is-raised' : ''}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <section className="drill-panel" role="dialog" aria-modal="true" aria-label={current.title || 'Details'}>
       <header className="drill-header">
         <button type="button" className="drill-back-button" onClick={back}>{stack.length > 1 ? '← Back' : 'Close'}</button>
         <div><p className="drill-eyebrow">Record workspace</p><h2>{current.title || 'Details'}</h2><p>{Array.isArray(data) ? `${data.length} matching ${data.length === 1 ? 'record' : 'records'} · ` : ''}Organization and reporting scope</p></div>
+        <button type="button" className="drill-position-button" aria-label={raised ? 'Center popup' : 'Move popup up'} title={raised ? 'Center popup' : 'Move popup up'} onClick={() => setRaised((value) => !value)}><span aria-hidden="true">{raised ? '↕' : '↑'}</span><span>{raised ? 'Center' : 'Move up'}</span></button>
         <button type="button" className="drill-close-button" aria-label="Close details" onClick={onClose}>×</button>
       </header>
       <div className="drill-content">{error && <p role="alert" className="drill-error">{error}</p>}{data === null && !error && <div className="drill-loading"><span /><p>Loading details…</p></div>}

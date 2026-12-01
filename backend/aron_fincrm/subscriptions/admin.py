@@ -7,6 +7,7 @@ from subscriptions.enterprise_workflow import (
 )
 from .models import (
     EnterpriseInquiry,
+    ContactInquiry,
     DemoRequest,
     Payment,
     Plan,
@@ -72,6 +73,14 @@ admin.site.register(Plan)
 admin.site.register(Subscription)
 admin.site.register(Payment)
 admin.site.register(PlanCheckout)
+
+
+@admin.register(ContactInquiry)
+class ContactInquiryAdmin(admin.ModelAdmin):
+    list_display = ('name', 'email', 'phone', 'organization_name', 'status', 'created_at')
+    list_filter = ('status', 'created_at')
+    search_fields = ('name', 'email', 'phone', 'organization_name', 'inquiry_note')
+    readonly_fields = ('id', 'created_at', 'updated_at')
 
 
 @admin.register(DemoRequest)

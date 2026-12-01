@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { API_ROOT, readApiResponse } from '../api'
 import './PublicInfoPage.css'
 
 const contactDetails = [
@@ -154,9 +155,58 @@ function AboutContent() {
 }
 
 function ContactContent() {
+  const [submitting, setSubmitting] = useState(false)
+  const [submissionError, setSubmissionError] = useState('')
+  const [submissionMessage, setSubmissionMessage] = useState('')
+
+  async function submitContactInquiry(event) {
+    event.preventDefault()
+    setSubmitting(true)
+    setSubmissionError('')
+    setSubmissionMessage('')
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    const inquiry = Object.fromEntries(formData.entries())
+    try {
+      const response = await fetch(`${API_ROOT}/subscriptions/contact-inquiry/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(inquiry),
+      })
+      const result = await readApiResponse(response)
+      if (!response.ok) {
+        const fieldError = Object.values(result || {}).flat().find((value) => typeof value === 'string')
+        throw new Error(result?.detail || fieldError || 'We could not send your message. Please try again.')
+      }
+      form.reset()
+      setSubmissionMessage(result?.detail || 'Your message was received. Our team will contact you soon.')
+    } catch (error) {
+      setSubmissionError(error.message || 'We could not send your message. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return <div className="public-info-content">
-    <section className="public-info-lede"><span>CONTACT AURON FIN CRM</span><h2>Connect with the team behind the product.</h2><p>Auron FIN CRM is a finance-focused customer relationship workspace from Alpha Auron Private Limited, a financial technology and artificial intelligence company. For product, partnership, or general enquiries, use the published Alpha Auron contact channels below.</p></section>
+    <section className="public-info-lede"><span>CONTACT AURON FIN CRM</span><h2>Connect with the team behind the product.</h2><p>Auron FIN CRM is a finance-focused customer relationship workspace from Alpha Auron Private Limited, a financial technology and artificial intelligence company. For product, partnership, or general enquiries, send us a message or use the published Alpha Auron contact channels.</p></section>
     <section className="contact-details-panel"><div><span>ALPHA AURON PRIVATE LIMITED</span><h2>Contact details</h2><p>General enquiries and company information are available through these channels.</p><address className="contact-office-address"><strong>Office address</strong>{officeAddress}</address><div className="contact-corporate-details">{corporateDetails.map(([label, value]) => <span key={label}><b>{label}</b>{value}</span>)}</div></div><div className="contact-detail-list">{contactDetails.map(({ label, value, href }) => <a key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}><span>{label}</span><strong>{value}</strong></a>)}</div></section>
+    <section className="contact-form-panel">
+      <header><span>WRITE TO OUR TEAM</span><h2>How can we help?</h2><p>Share a few details and our team will get back to you.</p></header>
+      <form onSubmit={submitContactInquiry}>
+        <div className="contact-form-honeypot" aria-hidden="true"><label>Fax<input name="fax" type="text" tabIndex="-1" autoComplete="off" /></label></div>
+        <div className="contact-form-grid">
+          <label>Name<input name="name" type="text" autoComplete="name" maxLength="200" required /></label>
+          <label>Email<input name="email" type="email" autoComplete="email" maxLength="254" required /></label>
+          <label>Phone number<input name="phone" type="tel" autoComplete="tel" maxLength="30" required /></label>
+          <label>Organization name <span>(optional)</span><input name="organization_name" type="text" autoComplete="organization" maxLength="200" /></label>
+          <label>Website <span>(optional)</span><input name="website" type="url" placeholder="https://example.com" maxLength="500" /></label>
+          <label className="contact-inquiry-note">Inquiry note<textarea name="inquiry_note" rows="5" maxLength="5000" required /></label>
+        </div>
+        {submissionError && <p className="contact-form-message is-error" role="alert">{submissionError}</p>}
+        {submissionMessage && <p className="contact-form-message is-success" role="status">{submissionMessage}</p>}
+        <button className="contact-form-submit" type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Send message'} <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
     <a className="public-info-external-link" href="https://alphaauron.com/contact" target="_blank" rel="noopener noreferrer">Open Alpha Auron contact page <span aria-hidden="true">↗</span></a>
   </div>
 }

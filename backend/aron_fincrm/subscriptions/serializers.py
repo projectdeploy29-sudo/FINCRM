@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework import serializers
 from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from subscriptions.models import Plan, Subscription, Payment, EnterpriseInquiry, DemoRequest
+from subscriptions.models import Plan, Subscription, Payment, EnterpriseInquiry, ContactInquiry, DemoRequest
 from subscriptions.configuration import is_subscription_checkout_enabled
 from employes.models import Employee
 from accounts.models import Manager, TeamLead
@@ -212,6 +212,49 @@ class DemoRequestSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop('fax', None)
         return super().create(validated_data)
+
+
+class ContactInquirySerializer(serializers.ModelSerializer):
+    fax = serializers.CharField(required=False, allow_blank=True, write_only=True, max_length=200)
+    inquiry_note = serializers.CharField(max_length=5000)
+
+    class Meta:
+        model = ContactInquiry
+        fields = ['name', 'email', 'phone', 'organization_name', 'website', 'inquiry_note', 'fax']
+
+    def validate_name(self, value):
+        return value.strip()
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+    def validate_phone(self, value):
+        return EnterpriseInquirySerializer.validate_phone(self, value)
+
+    def validate_website(self, value):
+        return EnterpriseInquirySerializer._validate_http_url(value)
+
+    def validate_inquiry_note(self, value):
+        return value.strip()
+
+    def create(self, validated_data):
+        validated_data.pop('fax', None)
+        return super().create(validated_data)
+
+
+class ContactInquiryAdminSerializer(serializers.ModelSerializer):
+    admin_notes = serializers.CharField(required=False, allow_blank=True, max_length=5000)
+
+    class Meta:
+        model = ContactInquiry
+        fields = [
+            'id', 'name', 'email', 'phone', 'organization_name', 'website',
+            'inquiry_note', 'status', 'admin_notes', 'created_at', 'updated_at',
+        ]
+        read_only_fields = [
+            'id', 'name', 'email', 'phone', 'organization_name', 'website',
+            'inquiry_note', 'created_at', 'updated_at',
+        ]
 
 
 class EnterpriseInquiryAdminSerializer(serializers.ModelSerializer):

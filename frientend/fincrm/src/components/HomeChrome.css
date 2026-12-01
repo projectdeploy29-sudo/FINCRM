@@ -43,7 +43,18 @@
 .home-footer-wordmark { position: absolute; z-index: 0; top: 18%; right: 0; bottom: 64px; left: 0; min-height: 0; height: auto; margin: 0; border: 0; pointer-events: none; }
 .home-footer-wordmark>span { width: 100%; text-align: center; }
 @media (max-width: 680px) {
+  .home-navbar { top: 0; margin-top: 0; }
+  .home-footer-grid { grid-template-columns: repeat(3,minmax(0,1fr)); column-gap: 10px; row-gap: 20px; }
+  .home-footer-brand,.home-footer-contact { grid-column: 1/-1; }
+  .home-footer-column { grid-column: auto; gap: 8px; }
+  .home-footer-column h3 { font-size: 9px; }
+  .home-footer-column button { font-size: 8px; line-height: 1.35; }
   .home-footer-wordmark { top: 24%; bottom: 75px; min-height: 0; height: auto; margin: 0; }
   .home-footer-wordmark>span { font-size: clamp(92px,27vw,160px); }
   .home-footer-wordmark img { right: 7%; bottom: 12px; width: 25px; height: 25px; }
+}
+@media (max-width: 380px) {
+  .home-footer-grid { column-gap: 7px; }
+  .home-footer-column h3 { font-size: 8px; }
+  .home-footer-column button { font-size: 7px; }
 }

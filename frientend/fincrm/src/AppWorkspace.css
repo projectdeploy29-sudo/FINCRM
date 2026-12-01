@@ -185,6 +185,12 @@
 .app-layout input::placeholder,.app-layout textarea::placeholder { color: var(--app-faint); }
 .app-layout .page dialog[open],.app-layout .drill-panel { border-color: var(--app-border); background: var(--app-surface); color: var(--app-text); }
 .app-layout .drill-header,.app-layout .drill-content,.app-layout .record-detail-content,.app-layout .record-detail-header,.app-layout .record-detail-footer { border-color: var(--app-border); background: var(--app-surface); color: var(--app-text); }
+.app-layout .drill-backdrop { z-index: 120; }
+.app-layout .drill-backdrop.is-raised { align-items: flex-start; padding: max(12px,env(safe-area-inset-top)) 5vw 5vh; }
+.app-layout .drill-backdrop.is-raised .drill-panel { height: min(80vh,calc(100dvh - max(30px,env(safe-area-inset-top) + 5vh))); max-height: calc(100dvh - max(30px,env(safe-area-inset-top) + 5vh)); }
+.app-layout .drill-position-button { display: inline-flex; min-height: 33px; flex: none; align-items: center; justify-content: center; gap: 5px; padding: 5px 9px; border: 1px solid var(--app-border); border-radius: 8px; background: var(--app-elevated); color: var(--app-muted); font-size: 9px; font-weight: 750; white-space: nowrap; }
+.app-layout .drill-position-button:hover { border-color: color-mix(in srgb,var(--app-brand) 32%,var(--app-border)); background: color-mix(in srgb,var(--app-brand) 7%,var(--app-surface)); color: var(--app-brand); }
+.app-layout .drill-position-button>span:first-child { font-size: 13px; line-height: 1; }
 .app-layout .bar-track { background: var(--app-elevated); }
 .app-layout .global-date-filter select,.app-layout .global-date-filter input { color: var(--app-text); }
 .app-layout .status { border: 1px solid transparent; border-radius: 999px; font-size: 10px; font-weight: 800; }
@@ -503,6 +509,10 @@
   .app-layout .dashboard-hero { align-items: stretch!important; flex-direction: column; gap: 17px; padding: 23px; }
   .app-layout .dashboard-hero-controls { width: 100%; min-width: 0; max-width: none; }
   .app-layout .dashboard-dragon-watermark { right: 7%; }
+}
+@media (max-width: 780px) {
+  .app-layout .drill-backdrop.is-raised { padding: max(8px,env(safe-area-inset-top)) 12px 12px; }
+  .app-layout .drill-backdrop.is-raised .drill-panel { height: calc(100dvh - max(20px,env(safe-area-inset-top) + 12px)); max-height: calc(100dvh - max(20px,env(safe-area-inset-top) + 12px)); }
 }
 @media (max-width: 640px) {
   .app-layout .dashboard-hero { gap: 15px; margin-bottom: 14px; padding: 18px; }
