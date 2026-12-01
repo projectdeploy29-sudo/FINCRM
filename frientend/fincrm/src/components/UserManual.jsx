@@ -254,8 +254,12 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
       {screen}
       <span className="manual-laptop-base" aria-hidden="true" />
     </div> : <div className="manual-phone">
-      <span className="manual-phone-button manual-phone-button-top" aria-hidden="true" /><span className="manual-phone-button manual-phone-button-bottom" aria-hidden="true" />
-      <div className="manual-phone-screen"><span className="manual-dynamic-island" aria-hidden="true" />{screen}<span className="manual-home-indicator" aria-hidden="true" /></div>
+      <span className="manual-phone-button manual-phone-button-volume" aria-hidden="true" /><span className="manual-phone-button manual-phone-button-power" aria-hidden="true" />
+      <div className="manual-phone-screen">
+        <div className="manual-android-statusbar" aria-hidden="true"><span>9:41</span><span className="manual-android-camera" /><svg viewBox="0 0 38 14" fill="none"><path d="M2 12V9m5 3V6m5 6V3"/><path d="M16 5.5a6 6 0 0 1 8.5 0M18.5 8a2.5 2.5 0 0 1 3.5 0"/><rect x="28" y="3" width="8" height="9" rx="2"/><path d="M31 1.5h2"/><path d="M30.5 5.5h3v4h-3z" fill="currentColor" stroke="none"/></svg></div>
+        {screen}
+        <div className="manual-android-navigation" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5"/></svg><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/></svg></div>
+      </div>
     </div>}
     <figcaption className="manual-frame-caption" aria-live="polite">
       <span>{screenshot.pageTitle}</span>
