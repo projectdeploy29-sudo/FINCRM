@@ -53,6 +53,8 @@
   .home-footer-wordmark>span { font-size: clamp(92px,27vw,160px); }
   .home-footer-wordmark img { right: 7%; bottom: 12px; width: 25px; height: 25px; }
 }
+
+@media (max-width: 780px) { .home-navbar { top: 0; margin-top: 0; } }
 @media (max-width: 380px) {
   .home-footer-grid { column-gap: 7px; }
   .home-footer-column h3 { font-size: 8px; }

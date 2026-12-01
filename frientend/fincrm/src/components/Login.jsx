@@ -11,6 +11,7 @@ const LandingPage = lazy(() => import('./LandingPage'))
 const PlanCatalog = lazy(() => import('./PlanCatalog'))
 const DemoRequestForm = lazy(() => import('./DemoRequestForm'))
 const PublicInfoPage = lazy(() => import('./PublicInfoPage'))
+const UserManual = lazy(() => import('./UserManual'))
 const PrivacyPolicy = lazy(() => import('./PrivacyPolicy'))
 const NotFoundPage = lazy(() => import('./NotFoundPage'))
 const HomeNavbar = lazy(() => import('./HomeNavbar'))
@@ -72,6 +73,7 @@ export default function Login({ onLogin }) {
   const resetToken = resetParams.get('reset_token') || ''
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [passwordVisible, setPasswordVisible] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [registering, setRegistering] = useState(Boolean(registrationToken))
@@ -209,14 +211,15 @@ export default function Login({ onLogin }) {
   if (route === 'home') pageContent = <LandingPage onNavigate={navigatePublicPage} />
   else if (route === 'plans') pageContent = <PlanCatalog onNavigate={navigatePublicPage} />
   else if (route === 'demo') pageContent = <DemoRequestForm />
-  else if (route === 'about' || route === 'contact' || route === 'user-manual' || route === 'faqs' || route === 'terms') pageContent = <PublicInfoPage page={route} onNavigate={navigatePublicPage} />
+  else if (route === 'user-manual') pageContent = <UserManual onNavigate={navigatePublicPage} />
+  else if (route === 'about' || route === 'contact' || route === 'faqs' || route === 'terms') pageContent = <PublicInfoPage page={route} onNavigate={navigatePublicPage} />
   else if (route === 'privacy-policy') pageContent = <PrivacyPolicy onNavigate={navigatePublicPage} />
   else if (route === 'not-found') pageContent = <NotFoundPage onNavigate={navigatePublicPage} />
   else pageContent = <section className="public-auth" id="auth-page">
       <h2>{registering ? 'Complete your organization registration' : 'Sign in to your account'}</h2>
       {!registering ? <form onSubmit={submit}>
         <p><label>Username <input autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></label></p>
-        <p><label>Password <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label></p>
+        <p className="login-password-field"><label htmlFor="login-password">Password</label><span className="login-password-control"><input id="login-password" type={passwordVisible ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" className="password-visibility-toggle" aria-label={passwordVisible ? 'Hide password' : 'Show password'} aria-pressed={passwordVisible} aria-controls="login-password" title={passwordVisible ? 'Hide password' : 'Show password'} onClick={() => setPasswordVisible((visible) => !visible)}><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">{passwordVisible ? <><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></> : <><path d="M3 3l18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.2 0 9.5 6 9.5 6a15.8 15.8 0 0 1-3.1 3.7M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.3 6 9.5 6c1.4 0 2.6-.3 3.7-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></>}</svg></button></span></p>
         <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <button type="button" className="forgot-password-link" onClick={() => { setForgotOpen(true); setResetMessage(''); setResetWait('') }}>Forgot Password?</button>
       </form> : <form onSubmit={register}><h3>Enter your organization and admin account details</h3>
@@ -227,7 +230,7 @@ export default function Login({ onLogin }) {
       {forgotOpen && <div className="reset-confirm-backdrop"><section className="reset-confirm" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title"><h3 id="reset-confirm-title">Request a password reset?</h3><p>Enter the username and email on the same active account. We’ll send a secure link only when both match. Each link is valid for 12 hours, and you can request another after the 12-hour wait.</p><form onSubmit={requestReset}><label>Username<input autoComplete="username" required value={resetUsername} onChange={(event) => setResetUsername(event.target.value)} /></label><label>Registered email<input type="email" autoComplete="email" required value={resetEmail} onChange={(event) => setResetEmail(event.target.value)} /></label><div className="reset-confirm-actions"><button type="button" onClick={() => setForgotOpen(false)}>Cancel</button><button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button></div></form>{resetMessage && <p role="status">{resetMessage}</p>}{resetWait && <p role="alert">{resetWait}</p>}</section></div>}
     </section>
 
-  return <div className={`public-layout${theme === 'dark' ? ' theme-dark' : ''}`} data-theme={theme}>
+  return <div className={`public-layout${theme === 'dark' ? ' theme-dark' : ''}${useSharedChrome ? ' has-shared-chrome' : ''}`} data-theme={theme}>
     {!useSharedChrome&&<ScrollProgress />}
     {useSharedChrome ? <Suspense fallback={null}><HomeNavbar onNavigate={navigatePublicPage} theme={theme} onToggleTheme={toggleTheme} currentPage={page}/></Suspense> : <>
     <a className="public-skip-link" href="#public-main">Skip to content</a>

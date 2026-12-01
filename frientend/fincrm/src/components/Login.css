@@ -28,6 +28,14 @@
 .public-auth h2{margin-top:0}
 .public-auth form{display:grid;gap:10px}
 .public-auth form input{width:100%;margin-top:6px}
+.public-auth form .login-password-field{display:grid;gap:6px;margin:12px 0}
+.login-password-control{position:relative;display:block;margin-top:0}
+.public-auth form .login-password-control input{min-height:44px;margin-top:0;padding-right:48px}
+.password-visibility-toggle{position:absolute;top:50%;right:5px;display:grid;width:36px;height:36px;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:#68768b;transform:translateY(-50%);transition:background .18s ease,color .18s ease}
+.password-visibility-toggle svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.password-visibility-toggle:hover{border:0;background:#f0f2f6;color:#202940}
+.theme-dark .public-auth .password-visibility-toggle{background:transparent;color:#aeb8cb}
+.theme-dark .public-auth .password-visibility-toggle:hover{background:#252e44;color:#edf1fa}
 .public-auth form button[type=submit]{justify-self:start;background:#1764e8;color:#fff;border-color:#1764e8}
 .public-auth [role=alert]{color:#b42318;background:#fff0ed;padding:12px;border-radius:9px;overflow-wrap:anywhere}
 .forgot-password-link{justify-self:start!important;width:auto!important;padding:8px 0!important;background:transparent!important;border:0!important;color:#1764e8!important}
@@ -247,6 +255,9 @@
 }
 @media(max-width:420px){.public-header{padding-right:12px;padding-left:12px}.public-header nav{padding-right:12px;padding-left:12px}.public-header.public-menu-open nav{padding-right:12px;padding-left:12px}}
 @media(prefers-reduced-motion:reduce){.public-mobile-menu,.public-mobile-menu span,.public-header nav{transition:none!important}}
+
+/* Shared pages use the in-flow HomeNavbar, so they do not need space reserved for the legacy fixed header. */
+@media(max-width:780px){.public-layout.has-shared-chrome{padding-top:0}}
 
 /* Segmented public navigation inspired by the requested tab layout. */
 @media(min-width:781px){
