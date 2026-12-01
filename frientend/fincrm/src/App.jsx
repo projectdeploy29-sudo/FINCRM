@@ -21,19 +21,13 @@ import PostLoginLoading from './components/PostLoginLoading'
 import BrandFooter from './components/BrandFooter'
 import { getPresetDateRange } from './dateRange'
 import { PageHeader } from './components/ui'
+import useTheme from './hooks/useTheme'
 import logoUrl from './assets/logo.jpg'
 
 const PlanCatalog = lazy(() => import('./components/PlanCatalog'))
+const ThemeTestPage = import.meta.env.DEV ? lazy(() => import('./components/ThemeTestPage')) : null
 
 const baseModules = ['dashboard','today','customers','leads','payments','employees','team-leads','managers','departments','teams','organization','plans','subscription','billing','hierarchy']
-
-function getInitialAppTheme() {
-  try {
-    const savedTheme = localStorage.getItem('fincrm_app_theme')
-    if (savedTheme === 'dark' || savedTheme === 'light') return savedTheme
-  } catch { /* Use the workspace default if browser storage is unavailable. */ }
-  return 'light'
-}
 
 function FollowUpsPage({ modules, api, user }) {
   const [kind, setKind] = useState('customer-followups')
@@ -58,7 +52,7 @@ function parseJwt(token) {
   try { return JSON.parse(atob(token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/'))) } catch { return {} }
 }
 
-function PlatformAdminShell({ user, activeModule, onNavigate, onSignOut, children }) {
+function PlatformAdminShell({ user, activeModule, onNavigate, onSignOut, theme, onToggleTheme, children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   function navigate(id) { onNavigate(id); setMobileMenuOpen(false) }
   useEffect(() => {
@@ -69,7 +63,7 @@ function PlatformAdminShell({ user, activeModule, onNavigate, onSignOut, childre
     document.addEventListener('keydown', closeOnEscape)
     return () => { document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', closeOnEscape) }
   }, [mobileMenuOpen])
-  return <main className={`app-layout${mobileMenuOpen ? ' mobile-menu-open' : ''}`}>
+  return <main className={`app-layout${mobileMenuOpen ? ' mobile-menu-open' : ''}`} data-theme={theme}>
     <button type="button" className="mobile-menu-backdrop" aria-label="Close menu" tabIndex={mobileMenuOpen ? 0 : -1} onClick={() => setMobileMenuOpen(false)} />
     <aside id="mobile-primary-menu" className={`app-sidebar${mobileMenuOpen ? ' is-mobile-open' : ''}`}>
       <div className="mobile-drawer-heading"><span>Administration menu</span><button type="button" aria-label="Close menu" onClick={() => setMobileMenuOpen(false)}>×</button></div>
@@ -80,6 +74,7 @@ function PlatformAdminShell({ user, activeModule, onNavigate, onSignOut, childre
       <p className="org-name">Platform administration</p>
       <nav aria-label="Platform administration" className="main-nav">
         {[['enterprise-management', 'Enterprise enquiries'], ['demo-requests', 'Demo'], ['contact-inquiries', 'Contact inbox'], ['edit-plans', 'Edit plans']].map(([id, label]) => <button type="button" key={id} className={activeModule === id ? 'active' : ''} aria-current={activeModule === id ? 'page' : undefined} onClick={() => navigate(id)}>{label}</button>)}
+        <button type="button" className="theme-toggle" onClick={onToggleTheme}>{theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}</button>
       </nav>
       <div className="sidebar-bottom">
         <button type="button" className="profile-settings-button" onClick={() => navigate('settings')} aria-label="Open settings"><span className="profile-avatar">{(user?.user?.username || user?.username || 'A').slice(0, 1).toUpperCase()}</span><span className="profile-copy"><strong>{user?.user?.username || user?.username || 'Administrator'}</strong><span>Platform administrator</span></span></button>
@@ -91,8 +86,9 @@ function PlatformAdminShell({ user, activeModule, onNavigate, onSignOut, childre
 }
 
 export default function App() {
-  const [token, setToken] = useState(localStorage.getItem('fincrm_access') || '')
-  const [appTheme, setAppTheme] = useState(getInitialAppTheme)
+  const isThemeTestRoute = import.meta.env.DEV && window.location.pathname === '/dev/theme'
+  const { theme: appTheme, toggleTheme: toggleAppTheme } = useTheme()
+  const [token, setToken] = useState(() => isThemeTestRoute ? '' : localStorage.getItem('fincrm_access') || '')
   const [profile, setProfile] = useState(null)
   const [showPostLoginLoading, setShowPostLoginLoading] = useState(false)
   const [postLoginProfileReady, setPostLoginProfileReady] = useState(true)
@@ -100,9 +96,6 @@ export default function App() {
   const [activeModule, setActiveModule] = useState('dashboard')
   const [dateRange, setDateRange] = useState(() => getPresetDateRange('today'))
   const [drillTarget, setDrillTarget] = useState(null)
-  useEffect(() => {
-    try { localStorage.setItem('fincrm_app_theme', appTheme) } catch { /* Theme still applies for this session. */ }
-  }, [appTheme])
   const roleLevel = profile?.role?.hierarchy_level ?? parseJwt(token).hierarchy_level ?? 0
   const api = useMemo(() => createApi(token, () => {
     setToken(''); setProfile(null); localStorage.removeItem('fincrm_access'); localStorage.removeItem('fincrm_refresh')
@@ -157,6 +150,7 @@ export default function App() {
     return () => window.clearTimeout(timeout)
   }, [showPostLoginLoading])
 
+  if (isThemeTestRoute) return <Suspense fallback={<div className="route-fallback" role="status">Loading theme specimens…</div>}><ThemeTestPage /></Suspense>
   if (new URLSearchParams(window.location.search).has('enterprise_checkout') || window.sessionStorage.getItem('fincrm_enterprise_checkout')) return <EnterpriseCheckoutPage />
   if (new URLSearchParams(window.location.search).has('reset_uid') && new URLSearchParams(window.location.search).has('reset_token')) return <Login onLogin={signIn} />
 
@@ -171,7 +165,6 @@ export default function App() {
     setActiveRole(role)
     if (role) localStorage.setItem('fincrm_active_role', role)
   }
-  function toggleAppTheme() { setAppTheme((current) => current === 'dark' ? 'light' : 'dark') }
   async function signOut() {
     const refresh = localStorage.getItem('fincrm_refresh')
     if (refresh) await api.logout(refresh).catch(() => {})
@@ -191,7 +184,7 @@ export default function App() {
   if (!token) return <Login onLogin={signIn} />
   const active = visibleModules.find((module) => module.id === activeModule) || visibleModules[0]
   if (isSuperAdmin) return <>
-    <PlatformAdminShell user={profile} activeModule={activeModule} onNavigate={setActiveModule} onSignOut={signOut}>
+    <PlatformAdminShell user={profile} activeModule={activeModule} onNavigate={setActiveModule} onSignOut={signOut} theme={appTheme} onToggleTheme={toggleAppTheme}>
       <div className="page-transition" key={activeModule}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : activeModule === 'edit-plans' ? <SubscriptionPlanManagementPage api={api} /> : activeModule === 'demo-requests' ? <DemoRequestsManagementPage api={api} /> : activeModule === 'contact-inquiries' ? <ContactInquiriesManagementPage api={api} /> : <EnterpriseManagementPage api={api} />}</div>
     </PlatformAdminShell>
     {showPostLoginLoading && <PostLoginLoading user={profile} />}

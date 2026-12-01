@@ -1,11 +1,11 @@
-.plan-catalog .plans-intro{margin-bottom:24px}.plan-cycle-picker{display:flex;justify-content:center;gap:8px;margin:0 0 26px}.plan-cycle-picker button{min-width:112px;font-weight:650}.plan-cycle-picker button.active{color:#075bea;background:#eaf2ff;border-color:#cfe0ff}.plans-success{max-width:800px;margin:0 auto 18px;padding:14px;border-radius:10px;background:#e7f8ee;color:#087647}.payment-retry{display:block;margin:0 auto 18px;color:#075bea}.plan-modal-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:#101b2d77}.plan-modal{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;padding:28px;background:#fff;border:1px solid #dce4ef;border-radius:18px;box-shadow:0 18px 60px #101b2d40}.plan-modal h2{margin:0 36px 10px 0;font-size:25px}.plan-modal>p{color:#65748a;line-height:1.55}.plan-modal form{display:grid;gap:16px}.plan-modal label{display:grid;gap:6px;color:#536177;font-size:14px}.plan-modal label span{display:inline;color:#8a96a9;font-weight:400}.plan-modal input,.plan-modal textarea{width:100%;margin-top:3px}.plan-modal textarea{resize:vertical}.plan-modal-close{position:absolute;right:16px;top:14px;width:36px;height:36px;padding:0;border:0;background:transparent;font-size:25px}.plan-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:8px}.plan-modal-actions button[type=submit],.plan-modal-actions button:last-child{background:#1764e8;color:#fff;border-color:#1764e8;font-weight:650}.enterprise-modal{width:min(720px,100%)}.enterprise-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.enterprise-note{grid-column:1/-1}@media(max-width:620px){.enterprise-fields{grid-template-columns:1fr}.enterprise-note{grid-column:auto}.plan-modal{padding:23px 18px}.plan-modal-actions{flex-wrap:wrap}}
+.plan-catalog .plans-intro{margin-bottom:24px}.plan-cycle-picker{display:flex;justify-content:center;gap:8px;margin:0 0 26px}.plan-cycle-picker button{min-width:112px;font-weight:650}.plan-cycle-picker button.active{color:var(--accent-blue-text);background:var(--status-info-bg);border-color:var(--status-info-border)}.plans-success{max-width:800px;margin:0 auto 18px;padding:14px;border-radius:10px;background:var(--status-success-bg);color:var(--status-success-text)}.payment-retry{display:block;margin:0 auto 18px;color:var(--accent-blue-text)}.plan-modal-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:color-mix(in srgb, var(--shadow-ink) 47%, transparent)}.plan-modal{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;padding:28px;background:var(--surface);border:1px solid color-mix(in srgb, var(--border) 100%, transparent);border-radius:18px;box-shadow:0 18px 60px color-mix(in srgb, var(--shadow-ink) 25%, transparent)}.plan-modal h2{margin:0 36px 10px 0;font-size:25px}.plan-modal>p{color:var(--text-muted);line-height:1.55}.plan-modal form{display:grid;gap:16px}.plan-modal label{display:grid;gap:6px;color:var(--text-muted);font-size:14px}.plan-modal label span{display:inline;color:var(--text-muted);font-weight:400}.plan-modal input,.plan-modal textarea{width:100%;margin-top:3px}.plan-modal textarea{resize:vertical}.plan-modal-close{position:absolute;right:16px;top:14px;width:36px;height:36px;padding:0;border:0;background:transparent;font-size:25px}.plan-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:8px}.plan-modal-actions button[type=submit],.plan-modal-actions button:last-child{background:var(--accent-blue-solid);color:var(--text-on-contrast);border-color:var(--status-info-border);font-weight:650}.enterprise-modal{width:min(720px,100%)}.enterprise-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.enterprise-note{grid-column:1/-1}@media(max-width:620px){.enterprise-fields{grid-template-columns:1fr}.enterprise-note{grid-column:auto}.plan-modal{padding:23px 18px}.plan-modal-actions{flex-wrap:wrap}}
 .enterprise-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 
 /* Plan selection dialogs use the same centered popup pattern as the other dialogs. */
 .plan-catalog .plan-modal-backdrop{
   place-items:center;
   padding:24px;
-  background:rgba(18,24,42,.52);
+  background:color-mix(in srgb, var(--shadow-ink) 52%, transparent);
   backdrop-filter:blur(3px);
 }
 .plan-catalog .plan-modal{
@@ -13,10 +13,10 @@
   max-height:min(86vh,760px);
   height:auto;
   padding:0;
-  border:1px solid #cfd5e2;
+  border:1px solid color-mix(in srgb, var(--border) 100%, transparent);
   border-radius:16px;
-  background:#f8f9fb;
-  box-shadow:0 24px 80px rgba(18,24,42,.28);
+  background:var(--surface);
+  box-shadow:0 24px 80px color-mix(in srgb, var(--shadow-ink) 28%, transparent);
   overflow-y:auto;
   animation:planModalEnter .3s cubic-bezier(.2,.75,.25,1) both;
 }
@@ -26,25 +26,25 @@
   z-index:1;
   margin:0;
   padding:22px 58px 18px 22px;
-  border-bottom:1px solid #303750;
-  background:linear-gradient(110deg,#171d35 0%,#1d2442 72%,#38202f 100%);
-  color:#fff;
+  border-bottom:1px solid color-mix(in srgb, var(--border-strong) 100%, transparent);
+  background:linear-gradient(110deg,var(--surface-contrast) 0%,var(--surface-contrast) 72%,var(--surface-contrast) 100%);
+  color:var(--text-on-contrast);
   font-size:20px;
 }
 .plan-catalog .plan-modal>p{
   margin:14px 20px 0;
   padding:12px;
-  border:1px solid #e4e7ee;
+  border:1px solid color-mix(in srgb, var(--border) 100%, transparent);
   border-radius:9px;
-  background:#fff;
-  color:#69748a;
+  background:var(--surface);
+  color:var(--text-muted);
 }
 .plan-catalog .plan-modal form{
   margin:14px 20px 20px;
   padding:16px;
-  border:1px solid #e4e7ee;
+  border:1px solid color-mix(in srgb, var(--border) 100%, transparent);
   border-radius:10px;
-  background:#fff;
+  background:var(--surface);
 }
 .plan-catalog .plan-modal-close{
   right:14px;
@@ -53,14 +53,14 @@
   width:36px;
   height:36px;
   border:0;
-  color:#fff;
-  background:rgba(255,255,255,.08);
+  color:var(--text-on-contrast);
+  background:color-mix(in srgb, var(--surface) 8%, transparent);
   border-radius:8px;
 }
 .plan-catalog .plan-modal-actions button[type=submit],
 .plan-catalog .plan-modal-actions button:last-child{
-  background:#ec303b;
-  border-color:#ec303b;
+  background:var(--brand);
+  border-color:var(--status-danger-border);
   border-radius:8px;
 }
 .plan-catalog .enterprise-fields{gap:10px}
@@ -78,21 +78,21 @@
 }
 @media(prefers-reduced-motion:reduce){.plan-catalog .plan-modal{animation:none}}
 .plan-cycle-picker button,.plan-catalog .plan-cta,.plan-modal-actions button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease,color .2s ease}
-.plan-cycle-picker button:hover,.plan-modal-actions button:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(23,29,53,.09)}
-.plan-catalog .plan-cta:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(23,29,53,.15)}
+.plan-cycle-picker button:hover,.plan-modal-actions button:hover{transform:translateY(-1px);box-shadow:0 6px 14px color-mix(in srgb, var(--shadow-ink) 9%, transparent)}
+.plan-catalog .plan-cta:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 20px color-mix(in srgb, var(--shadow-ink) 15%, transparent)}
 @media(prefers-reduced-motion:reduce){.plan-cycle-picker button,.plan-catalog .plan-cta,.plan-modal-actions button{transition:none}.plan-cycle-picker button:hover,.plan-catalog .plan-cta:not(:disabled):hover,.plan-modal-actions button:hover{transform:none}}
-.plan-catalog .payment-success-backdrop{z-index:80;background:rgba(12,18,33,.64);backdrop-filter:blur(5px);animation:paymentBackdropEnter .2s ease both}
-.payment-success-modal{position:relative;width:min(460px,calc(100vw - 32px));display:grid;justify-items:center;padding:35px 32px 29px;border:1px solid #e4e8ef;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(236,48,59,.09),transparent 54%),linear-gradient(145deg,#fff,#f8f9fc);box-shadow:0 26px 84px rgba(8,14,29,.28);text-align:center;animation:paymentModalEnter .32s cubic-bezier(.2,.75,.25,1) both}
-.payment-success-close{top:13px;right:13px;width:34px;height:34px;border:1px solid #e6e9ef;border-radius:9px;background:#fff;color:#67748a;font-size:22px;transition:transform .18s ease,background-color .18s ease,color .18s ease}
-.payment-success-close:hover{transform:rotate(90deg);background:#fff0f1;color:#c72d38}
-.payment-success-mark{width:58px;height:58px;display:grid;place-items:center;margin:0 0 14px;border:1px solid #b9ead1;border-radius:50%;background:linear-gradient(145deg,#e5fff1,#c9f5dc);color:#0c9960;font-size:27px;font-weight:800;box-shadow:0 8px 21px rgba(17,153,96,.13);animation:paymentMarkEnter .4s .08s cubic-bezier(.2,.75,.25,1) both}
-.payment-success-eyebrow{margin:0 0 8px;color:#139160;font-size:9px;font-weight:850;letter-spacing:.14em}
-.payment-success-modal h2{margin:0;color:#171d35;font-size:32px;letter-spacing:-.055em}
-.payment-success-detail{max-width:365px;margin:10px 0 0;color:#657188;font-size:13px;line-height:1.7}
-.payment-success-email{width:100%;margin:18px 0 0;padding:12px;border:1px solid #dfeee6;border-radius:10px;background:#f3fcf7;color:#62756a;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
-.payment-success-email strong{display:block;margin-top:4px;color:#137b51;font-size:12px}
-.payment-success-continue{width:100%;min-height:46px;margin-top:21px;border:1px solid #df303b;border-radius:10px;background:linear-gradient(135deg,#f04450,#d72d39);color:#fff;font-size:13px;font-weight:750;box-shadow:0 9px 19px rgba(220,48,59,.2);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
-.payment-success-continue:hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 13px 24px rgba(220,48,59,.28)}
+.plan-catalog .payment-success-backdrop{z-index:80;background:color-mix(in srgb, var(--shadow-ink) 64%, transparent);backdrop-filter:blur(5px);animation:paymentBackdropEnter .2s ease both}
+.payment-success-modal{position:relative;width:min(460px,calc(100vw - 32px));display:grid;justify-items:center;padding:35px 32px 29px;border:1px solid color-mix(in srgb, var(--border) 100%, transparent);border-radius:20px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb, var(--brand) 9%, transparent),transparent 54%),linear-gradient(145deg,var(--surface),var(--bg));box-shadow:0 26px 84px color-mix(in srgb, var(--shadow-ink) 28%, transparent);text-align:center;animation:paymentModalEnter .32s cubic-bezier(.2,.75,.25,1) both}
+.payment-success-close{top:13px;right:13px;width:34px;height:34px;border:1px solid color-mix(in srgb, var(--border) 100%, transparent);border-radius:9px;background:var(--surface);color:var(--text-muted);font-size:22px;transition:transform .18s ease,background-color .18s ease,color .18s ease}
+.payment-success-close:hover{transform:rotate(90deg);background:var(--brand-soft);color:var(--brand-text)}
+.payment-success-mark{width:58px;height:58px;display:grid;place-items:center;margin:0 0 14px;border:1px solid var(--status-success-border);border-radius:50%;background:linear-gradient(145deg,var(--status-success-bg),var(--status-success-bg));color:var(--status-success-text);font-size:27px;font-weight:800;box-shadow:0 8px 21px color-mix(in srgb, var(--status-success-solid) 13%, transparent);animation:paymentMarkEnter .4s .08s cubic-bezier(.2,.75,.25,1) both}
+.payment-success-eyebrow{margin:0 0 8px;color:var(--status-success-text);font-size:9px;font-weight:850;letter-spacing:.14em}
+.payment-success-modal h2{margin:0;color:var(--text);font-size:32px;letter-spacing:-.055em}
+.payment-success-detail{max-width:365px;margin:10px 0 0;color:var(--text-muted);font-size:13px;line-height:1.7}
+.payment-success-email{width:100%;margin:18px 0 0;padding:12px;border:1px solid color-mix(in srgb, var(--border) 100%, transparent);border-radius:10px;background:var(--status-success-bg);color:var(--text-muted);font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.payment-success-email strong{display:block;margin-top:4px;color:var(--status-success-text);font-size:12px}
+.payment-success-continue{width:100%;min-height:46px;margin-top:21px;border:1px solid var(--status-danger-border);border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand));color:var(--text-on-contrast);font-size:13px;font-weight:750;box-shadow:0 9px 19px color-mix(in srgb, var(--brand) 20%, transparent);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.payment-success-continue:hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 13px 24px color-mix(in srgb, var(--brand) 28%, transparent)}
 @keyframes paymentBackdropEnter{from{opacity:0}to{opacity:1}}
 @keyframes paymentModalEnter{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes paymentMarkEnter{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}

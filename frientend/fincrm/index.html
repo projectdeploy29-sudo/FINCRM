@@ -9,10 +9,13 @@
     <title>Auron FIN CRM | Finance workflows, connected</title>
     <script>
       try {
-        const savedTheme = localStorage.getItem('auron_public_theme');
-        const theme = savedTheme === 'light' || savedTheme === 'dark'
-          ? savedTheme
-          : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        const savedTheme = localStorage.getItem('auron_theme')
+          || localStorage.getItem('auron_public_theme')
+          || localStorage.getItem('fincrm_app_theme');
+        const preference = ['light', 'dark', 'system'].includes(savedTheme) ? savedTheme : 'system';
+        const theme = preference === 'system'
+          ? matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+          : preference;
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
       } catch { document.documentElement.dataset.theme = 'dark'; }

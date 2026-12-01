@@ -211,26 +211,19 @@ function ManualExtras({ section }) {
   </>
 }
 
-function ScreenshotPlaceholder({ mode, pageTitle, icon = 'screen' }) {
-  return <div className={`manual-image-placeholder is-${mode}`} role="img" aria-label={`${manualCopy.screenUnavailable}: ${pageTitle}`}>
-    <span className="manual-placeholder-orb" />
-    <span className="manual-placeholder-icon"><Icon name={icon} size={mode === 'mobile' ? 30 : 34} /></span>
-    <strong>{pageTitle}</strong>
-    <span>{manualCopy.screenUnavailable}</span>
-    <small>{manualCopy.screenUnavailableNote}</small>
-  </div>
-}
-
 function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelectScreenshot, debugEnabled }) {
   const screenshotKey = step?.screenshot
   const screenshot = screenshotKey ? manualScreenshots[screenshotKey] : null
   const source = screenshot?.[mode] || null
   const imageId = `${mode}:${screenshotKey || section.id}`
-  const hasImage = Boolean(source && !failedImages.has(imageId))
-  const sectionScreenshots = [...new Set(section.steps.map((item) => item.screenshot).filter(Boolean))]
+  if (!source || failedImages.has(imageId)) return null
+
+  const sectionScreenshots = [...new Set(section.steps
+    .map((item) => item.screenshot)
+    .filter((key) => manualScreenshots[key]?.[mode] && !failedImages.has(`${mode}:${key}`)))]
   const hotspot = step?.hotspot?.[mode]
-  const debugHotspots = debugEnabled && hasImage ? section.steps.filter((item) => item.screenshot === screenshotKey && item.hotspot?.[mode]) : []
-  const image = hasImage ? <img
+  const debugHotspots = debugEnabled ? section.steps.filter((item) => item.screenshot === screenshotKey && item.hotspot?.[mode]) : []
+  const image = <img
     key={imageId}
     className="manual-screen-image"
     src={source}
@@ -244,14 +237,14 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
       transformOrigin: `${hotspot.x + hotspot.w / 2}% ${hotspot.y + hotspot.h / 2}%`,
       transform: `scale(1.035) translate(${(50 - hotspot.x - hotspot.w / 2) * 0.08}px, ${(50 - hotspot.y - hotspot.h / 2) * 0.08}px)`,
     } : undefined}
-  /> : <ScreenshotPlaceholder mode={mode} pageTitle={screenshot?.pageTitle || manualCopy.overviewCardTitle} icon={section.icon || 'sparkles'} />
+  />
 
   const screen = <div className={`manual-device-screen is-${mode}`}>
     {image}
-    {debugEnabled && hasImage ? debugHotspots.map((item, index) => {
+    {debugEnabled ? debugHotspots.map((item, index) => {
       const marker = item.hotspot[mode]
       return <span key={item.id} className={`manual-hotspot is-debug${item.id === step?.id ? ' is-current' : ''}`} style={{ left: `${marker.x}%`, top: `${marker.y}%`, width: `${marker.w}%`, height: `${marker.h}%` }}><b>{String(index + 1)}</b></span>
-    }) : hasImage && hotspot && <span className="manual-hotspot" style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%`, width: `${hotspot.w}%`, height: `${hotspot.h}%` }} />}
+    }) : hotspot && <span className="manual-hotspot" style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%`, width: `${hotspot.w}%`, height: `${hotspot.h}%` }} />}
   </div>
   const browserAddress = screenshot?.pageTitle ? `app.auronfincrm.com/${screenshot.pageTitle.toLowerCase().replaceAll(' ', '-')}` : 'app.auronfincrm.com/workspace'
 
@@ -265,8 +258,8 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
       <div className="manual-phone-screen"><span className="manual-dynamic-island" aria-hidden="true" />{screen}<span className="manual-home-indicator" aria-hidden="true" /></div>
     </div>}
     <figcaption className="manual-frame-caption" aria-live="polite">
-      <span>{screenshot?.pageTitle || manualCopy.overviewCardTitle}</span>
-      <strong>{step?.caption || step?.title || manualCopy.overviewCardBody}</strong>
+      <span>{screenshot.pageTitle}</span>
+      <strong>{step?.caption || step?.title}</strong>
     </figcaption>
     {sectionScreenshots.length > 1 && <div className="manual-frame-dots" role="group" aria-label={manualCopy.screenshotDotLabel}>
       {sectionScreenshots.map((key) => {
@@ -280,7 +273,13 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
 
 function SectionScene({ section, activeSection, activeStep, mode, debugEnabled, onImageError, failedImages, onSelectStep, onSelectScreenshot }) {
   const currentStep = (activeSection === section.id && section.steps.find((step) => step.id === activeStep)) || section.steps[0]
-  return <section id={section.id} className={`manual-scene${activeSection === section.id ? ' is-current' : ''}`} aria-labelledby={`${section.id}-heading`}>
+  const currentImageId = `${mode}:${currentStep?.screenshot || section.id}`
+  const currentHasImage = Boolean(manualScreenshots[currentStep?.screenshot]?.[mode] && !failedImages.has(currentImageId))
+  const visualStep = currentHasImage ? currentStep : section.steps.find((step) => {
+    const key = step.screenshot
+    return manualScreenshots[key]?.[mode] && !failedImages.has(`${mode}:${key}`)
+  })
+  return <section id={section.id} className={`manual-scene${activeSection === section.id ? ' is-current' : ''}${visualStep ? '' : ' has-no-screenshot'}`} aria-labelledby={`${section.id}-heading`}>
     <div className="manual-scene-copy">
       <header className="manual-section-heading">
         <span>{section.number} / {section.label}</span>
@@ -295,9 +294,9 @@ function SectionScene({ section, activeSection, activeStep, mode, debugEnabled, 
       </ol>
       <ManualExtras section={section} />
     </div>
-    <div className="manual-scene-visual">
-      <DeviceFrame mode={mode} step={currentStep} section={section} failedImages={failedImages} onImageError={onImageError} onSelectScreenshot={onSelectScreenshot} debugEnabled={debugEnabled} />
-    </div>
+    {visualStep && <div className="manual-scene-visual">
+      <DeviceFrame mode={mode} step={visualStep} section={section} failedImages={failedImages} onImageError={onImageError} onSelectScreenshot={onSelectScreenshot} debugEnabled={debugEnabled} />
+    </div>}
   </section>
 }
 

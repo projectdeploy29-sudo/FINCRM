@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { API_ROOT, readApiResponse } from '../api'
 import LoadingSkeleton from './LoadingSkeleton'
 import './PlanCatalog.css'
@@ -124,7 +125,7 @@ export default function PlanCatalog({ api, user, onNavigate }) {
         description: `${order.plan_name} · ${cycle === 'YEARLY' ? 'yearly' : 'monthly'} plan`,
         order_id: order.order_id,
         prefill: { email: order.email },
-        theme: { color: '#1764e8' },
+        theme: { color: getComputedStyle(document.documentElement).getPropertyValue('--accent-blue-solid').trim() },
         handler: async (payment) => {
           await verifyPayment(payment)
         },
@@ -179,7 +180,8 @@ export default function PlanCatalog({ api, user, onNavigate }) {
 
   const registrationEmailSent = Boolean(paymentSuccess?.email && paymentSuccess.detail?.toLowerCase().includes('registration link'))
   const priceForCycle = (plan) => cycle === 'YEARLY' ? plan.yearly_price : plan.monthly_price
-  return <section className="public-plans plan-catalog">
+  return <>
+    <section className="public-plans plan-catalog">
     <header className="plan-page-heading"><span>PLANS FOR YOUR ORGANIZATION</span><h1>Choose a plan built for your team</h1><p>Compare capacity, features, and billing. Your plan details are loaded from the live catalog.</p></header>
     <div className="plan-cycle-picker" role="group" aria-label="Billing cycle">
       <button type="button" className={cycle === 'MONTHLY' ? 'active' : ''} onClick={() => setCycle('MONTHLY')}>Monthly</button>
@@ -234,49 +236,55 @@ export default function PlanCatalog({ api, user, onNavigate }) {
       <section className="plans-bottom-cta"><div><h2>Want to see it in your team’s workflow?</h2><p>Try the workspace with a free 14-day demo request.</p></div><button type="button" onClick={() => onNavigate?.('demo')}>Request a free demo ↗</button></section>
     </>}
 
-    {selectedPlan && <div className="plan-modal-backdrop">
-      <section className="plan-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
-        <button type="button" className="plan-modal-close" aria-label="Close" onClick={() => setSelectedPlan(null)}>×</button>
-        <h2 id="checkout-title">Continue with {selectedPlan.name}?</h2>
-        <p>You’ll pay <strong>{money(priceForCycle(selectedPlan))} per {cycle === 'YEARLY' ? 'year' : 'month'}</strong> using Razorpay. After payment, we’ll email a one-time organization registration link.</p>
-        <form onSubmit={continueToPayment}>
-          <label>Email for your registration link<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-          <div className="plan-modal-actions"><button type="button" onClick={() => setSelectedPlan(null)}>Cancel</button><button type="submit" disabled={busy}>{busy ? 'Preparing payment…' : 'Continue to payment'}</button></div>
-        </form>
-      </section>
-    </div>}
+    </section>
+    {(selectedPlan || enterpriseOpen || paymentSuccess) && createPortal(
+      <div className="plan-catalog">
+        {selectedPlan && <div className="plan-modal-backdrop">
+          <section className="plan-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+            <button type="button" className="plan-modal-close" aria-label="Close" onClick={() => setSelectedPlan(null)}>×</button>
+            <h2 id="checkout-title">Continue with {selectedPlan.name}?</h2>
+            <p>You’ll pay <strong>{money(priceForCycle(selectedPlan))} per {cycle === 'YEARLY' ? 'year' : 'month'}</strong> using Razorpay. After payment, we’ll email a one-time organization registration link.</p>
+            <form onSubmit={continueToPayment}>
+              <label>Email for your registration link<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+              <div className="plan-modal-actions"><button type="button" onClick={() => setSelectedPlan(null)}>Cancel</button><button type="submit" disabled={busy}>{busy ? 'Preparing payment…' : 'Continue to payment'}</button></div>
+            </form>
+          </section>
+        </div>}
 
-    {enterpriseOpen && <div className="plan-modal-backdrop">
-      <section className="plan-modal enterprise-modal" role="dialog" aria-modal="true" aria-labelledby="enterprise-title">
-        <button type="button" className="plan-modal-close" aria-label="Close" onClick={() => setEnterpriseOpen(false)}>×</button>
-        <h2 id="enterprise-title">Enterprise inquiry</h2>
-        <p>Tell us how to reach you. We’ll send a confirmation and contact you about custom pricing.</p>
-        <form onSubmit={submitInquiry}>
-          <div className="enterprise-fields">
-            <label>Your name<input required maxLength={200} value={inquiry.full_name} onChange={(event) => setInquiry({ ...inquiry, full_name: event.target.value })} /></label>
-            <label>Email<input type="email" required value={inquiry.email} onChange={(event) => setInquiry({ ...inquiry, email: event.target.value })} /></label>
-            <label>Phone<input type="tel" required maxLength={30} value={inquiry.phone} onChange={(event) => setInquiry({ ...inquiry, phone: event.target.value })} /></label>
-            <label>Organization name<input required maxLength={200} value={inquiry.organization_name} onChange={(event) => setInquiry({ ...inquiry, organization_name: event.target.value })} /></label>
-            <label>Organization website <span>(optional)</span><input type="url" value={inquiry.website} onChange={(event) => setInquiry({ ...inquiry, website: event.target.value })} /></label>
-            <label>LinkedIn link <span>(optional)</span><input type="url" value={inquiry.linkedin_url} onChange={(event) => setInquiry({ ...inquiry, linkedin_url: event.target.value })} /></label>
-            <label className="enterprise-note">Note <span>(optional)</span><textarea rows={3} maxLength={5000} value={inquiry.note} onChange={(event) => setInquiry({ ...inquiry, note: event.target.value })} /></label>
-            <label aria-hidden="true" className="enterprise-honeypot">Fax<input tabIndex={-1} autoComplete="off" value={inquiry.fax || ''} onChange={(event) => setInquiry({ ...inquiry, fax: event.target.value })} /></label>
-          </div>
-          <div className="plan-modal-actions"><button type="button" onClick={() => setEnterpriseOpen(false)}>Cancel</button><button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Submit inquiry'}</button></div>
-        </form>
-      </section>
-    </div>}
+        {enterpriseOpen && <div className="plan-modal-backdrop">
+          <section className="plan-modal enterprise-modal" role="dialog" aria-modal="true" aria-labelledby="enterprise-title">
+            <button type="button" className="plan-modal-close" aria-label="Close" onClick={() => setEnterpriseOpen(false)}>×</button>
+            <h2 id="enterprise-title">Enterprise inquiry</h2>
+            <p>Tell us how to reach you. We’ll send a confirmation and contact you about custom pricing.</p>
+            <form onSubmit={submitInquiry}>
+              <div className="enterprise-fields">
+                <label>Your name<input required maxLength={200} value={inquiry.full_name} onChange={(event) => setInquiry({ ...inquiry, full_name: event.target.value })} /></label>
+                <label>Email<input type="email" required value={inquiry.email} onChange={(event) => setInquiry({ ...inquiry, email: event.target.value })} /></label>
+                <label>Phone<input type="tel" required maxLength={30} value={inquiry.phone} onChange={(event) => setInquiry({ ...inquiry, phone: event.target.value })} /></label>
+                <label>Organization name<input required maxLength={200} value={inquiry.organization_name} onChange={(event) => setInquiry({ ...inquiry, organization_name: event.target.value })} /></label>
+                <label>Organization website <span>(optional)</span><input type="url" value={inquiry.website} onChange={(event) => setInquiry({ ...inquiry, website: event.target.value })} /></label>
+                <label>LinkedIn link <span>(optional)</span><input type="url" value={inquiry.linkedin_url} onChange={(event) => setInquiry({ ...inquiry, linkedin_url: event.target.value })} /></label>
+                <label className="enterprise-note">Note <span>(optional)</span><textarea rows={3} maxLength={5000} value={inquiry.note} onChange={(event) => setInquiry({ ...inquiry, note: event.target.value })} /></label>
+                <label aria-hidden="true" className="enterprise-honeypot">Fax<input tabIndex={-1} autoComplete="off" value={inquiry.fax || ''} onChange={(event) => setInquiry({ ...inquiry, fax: event.target.value })} /></label>
+              </div>
+              <div className="plan-modal-actions"><button type="button" onClick={() => setEnterpriseOpen(false)}>Cancel</button><button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Submit inquiry'}</button></div>
+            </form>
+          </section>
+        </div>}
 
-    {paymentSuccess && <div className="plan-modal-backdrop payment-success-backdrop">
-      <section className="payment-success-modal" role="dialog" aria-modal="true" aria-labelledby="payment-success-title" aria-describedby="payment-success-detail">
-        <button type="button" className="plan-modal-close payment-success-close" aria-label="Close payment confirmation" onClick={() => setPaymentSuccess(null)}>×</button>
-        <span className="payment-success-mark" aria-hidden="true">✓</span>
-        <p className="payment-success-eyebrow">PAYMENT CONFIRMED</p>
-        <h2 id="payment-success-title">Thank you!</h2>
-        <p id="payment-success-detail" className="payment-success-detail">{registrationEmailSent ? 'Your payment was successful. We’ve sent a one-time organization registration link to the email address below.' : paymentSuccess.detail || 'Your payment was confirmed.'}</p>
-        {registrationEmailSent && <p className="payment-success-email">Check your inbox for the registration link. If it is missing, check your spam folder.<strong>{paymentSuccess.email}</strong></p>}
-        <button type="button" className="payment-success-continue" onClick={() => setPaymentSuccess(null)}>Continue</button>
-      </section>
-    </div>}
-  </section>
+        {paymentSuccess && <div className="plan-modal-backdrop payment-success-backdrop">
+          <section className="payment-success-modal" role="dialog" aria-modal="true" aria-labelledby="payment-success-title" aria-describedby="payment-success-detail">
+            <button type="button" className="plan-modal-close payment-success-close" aria-label="Close payment confirmation" onClick={() => setPaymentSuccess(null)}>×</button>
+            <span className="payment-success-mark" aria-hidden="true">✓</span>
+            <p className="payment-success-eyebrow">PAYMENT CONFIRMED</p>
+            <h2 id="payment-success-title">Thank you!</h2>
+            <p id="payment-success-detail" className="payment-success-detail">{registrationEmailSent ? 'Your payment was successful. We’ve sent a one-time organization registration link to the email address below.' : paymentSuccess.detail || 'Your payment was confirmed.'}</p>
+            {registrationEmailSent && <p className="payment-success-email">Check your inbox for the registration link. If it is missing, check your spam folder.<strong>{paymentSuccess.email}</strong></p>}
+            <button type="button" className="payment-success-continue" onClick={() => setPaymentSuccess(null)}>Continue</button>
+          </section>
+        </div>}
+      </div>,
+      document.body,
+    )}
+  </>
 }

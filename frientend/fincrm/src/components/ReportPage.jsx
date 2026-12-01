@@ -4,7 +4,7 @@ import CountUp from './CountUp'
 import LoadingSkeleton from './LoadingSkeleton'
 import { PageHeader, StatCard } from './ui'
 
-const chartColors = ['#ec303b', '#263555', '#647899', '#15916f', '#a9b3c3']
+const chartColors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-3)', 'var(--chart-5)']
 const money = (value) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(value || 0))
 const label = (value) => String(value || '').replaceAll('_', ' ')
 

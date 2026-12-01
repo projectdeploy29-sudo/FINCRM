@@ -86,7 +86,7 @@ export default function EnterpriseCheckoutPage() {
         name: 'Auron FIN CRM',
         description: `Enterprise · ${checkout.billing_cycle === 'YEARLY' ? 'yearly' : 'monthly'} plan`,
         prefill: { email: checkout.email },
-        theme: { color: '#1764e8' },
+        theme: { color: getComputedStyle(document.documentElement).getPropertyValue('--accent-blue-solid').trim() },
         handler: async (result) => {
           try {
             if (checkout.payment_mode === 'recurring') {
