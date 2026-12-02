@@ -63,29 +63,7 @@ export default function HomeNavbar({ onNavigate, theme, onToggleTheme, currentPa
   }, [])
 
   useEffect(() => {
-    if (currentPage !== 'home') {
-      setActive(links.some(([id]) => id === currentPage) ? currentPage : '')
-      return undefined
-    }
-    if (!('IntersectionObserver' in window)) return undefined
-    let observer
-    const attach = () => {
-      const targets = [['plans', 'plans'], ['demo-request', 'demo']].map(([id, page]) => ({ node: document.getElementById(id), page })).filter((item) => item.node)
-      if (!targets.length) return false
-      observer?.disconnect()
-      observer = new IntersectionObserver((entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a,b) => b.intersectionRatio-a.intersectionRatio)[0]
-        if (visible) setActive(targets.find((item) => item.node === visible.target)?.page || 'home')
-        else if (window.scrollY < 250) setActive('home')
-      }, { rootMargin: '-28% 0px -52% 0px', threshold: [0,.1,.25,.5] })
-      targets.forEach(({node})=>observer.observe(node))
-      return true
-    }
-    if (attach()) return () => observer?.disconnect()
-    const content = document.querySelector('.public-route-view') || document.body
-    const mutation = new MutationObserver(() => { if (attach()) mutation.disconnect() })
-    mutation.observe(content, { childList: true, subtree: true })
-    return () => { observer?.disconnect(); mutation.disconnect() }
+    setActive(links.some(([id]) => id === currentPage) ? currentPage : '')
   }, [currentPage])
 
   useEffect(() => {
