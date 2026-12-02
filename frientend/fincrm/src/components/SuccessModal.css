@@ -1,10 +1,16 @@
 .success-modal-backdrop {
   position: fixed;
-  inset: 0;
-  z-index: 130;
-  display: grid;
-  place-items: center;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 16px;
+  box-sizing: border-box;
   background: var(--overlay);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -17,9 +23,11 @@
 
 .success-modal-card {
   position: relative;
+  box-sizing: border-box;
   display: grid;
   justify-items: center;
-  width: min(400px, calc(100vw - 32px));
+  width: min(380px, calc(100vw - 32px));
+  margin: 0 auto;
   padding: 30px 24px 24px;
   border: 1px solid var(--border-strong);
   border-radius: 22px;

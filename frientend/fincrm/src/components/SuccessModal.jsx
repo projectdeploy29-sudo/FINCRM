@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import './SuccessModal.css'
 
 export default function SuccessModal({
@@ -9,21 +10,34 @@ export default function SuccessModal({
   autoCloseMs = 4000,
 }) {
   const [closing, setClosing] = useState(false)
+  const closingRef = useRef(false)
+  const onCloseRef = useRef(onClose)
   const timerRef = useRef(null)
   const exitRef = useRef(null)
 
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
   const handleClose = useCallback(() => {
-    if (closing) return
+    if (closingRef.current) return
+    closingRef.current = true
     setClosing(true)
+    if (timerRef.current) {
+      window.clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
     exitRef.current = window.setTimeout(() => {
+      closingRef.current = false
       setClosing(false)
-      onClose?.()
+      onCloseRef.current?.()
     }, reduced ? 0 : 210)
-  }, [closing, onClose])
+  }, [])
 
   useEffect(() => {
     if (!open) return undefined
+    closingRef.current = false
     setClosing(false)
     const onKeyDown = (event) => {
       if (event.key === 'Escape') handleClose()
@@ -41,7 +55,7 @@ export default function SuccessModal({
 
   if (!open) return null
 
-  return (
+  return createPortal(
     <div
       className={`success-modal-backdrop${closing ? ' is-closing' : ''}`}
       role="dialog"
@@ -76,6 +90,7 @@ export default function SuccessModal({
           Done
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

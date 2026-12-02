@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, startTransition, Suspense, useCallback, useEffect, useState } from 'react'
 import { API_ROOT, readApiResponse } from '../api'
 import useTheme from '../hooks/useTheme'
 import PublicSiteFooter from './PublicSiteFooter'
@@ -115,7 +115,26 @@ export default function Login({ onLogin }) {
     setWebsiteIntroVisible(false)
   }, [])
 
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }) }, [page])
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [page])
+
+  useEffect(() => {
+    const preload = () => {
+      import('./LandingPage')
+      import('./PlanCatalog')
+      import('./DemoRequestForm')
+      import('./PublicInfoPage')
+      import('./UserManual')
+      import('./PrivacyPolicy')
+    }
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(preload, { timeout: 1500 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = window.setTimeout(preload, 600)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     if (!registrationToken) return
@@ -199,10 +218,12 @@ export default function Login({ onLogin }) {
     const destination = pagePaths[nextPage] ? nextPage : 'not-found'
     const path = pagePaths[destination] || '/not-found'
     if (window.location.pathname !== path) window.history.pushState({}, '', path)
-    setPage(destination)
-    setRegistering(false)
     setMobileNavOpen(false)
     setError('')
+    startTransition(() => {
+      setPage(destination)
+      setRegistering(false)
+    })
   }
 
   const route = resetUid && resetToken ? 'login' : page

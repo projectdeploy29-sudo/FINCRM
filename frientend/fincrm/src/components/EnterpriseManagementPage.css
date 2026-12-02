@@ -1,3 +1,350 @@
-.enterprise-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.enterprise-admin-grid>section,.enterprise-management>section{min-width:0;background:var(--surface);border:1px solid color-mix(in srgb, var(--border) 100%, transparent);border-radius:13px;padding:16px}.enterprise-admin-grid h3,.enterprise-management>section h3{margin:0 0 12px}.table-scroll{max-width:100%;overflow:auto}.enterprise-management table{min-width:660px}.enterprise-management th,.enterprise-management td{padding:10px;text-align:left;border-bottom:1px solid color-mix(in srgb, var(--border) 100%, transparent);font-size:13px}.enterprise-management th{color:var(--text-muted);font-weight:650}.enterprise-management tbody tr[aria-selected=true]{background:var(--table-row-bg)}.enterprise-management tbody tr[tabindex]{cursor:pointer}.enterprise-admin-form{display:grid;gap:12px;margin:18px 0}.enterprise-admin-form h4{margin:0}.enterprise-admin-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.enterprise-admin-form button{justify-self:start;background:var(--accent-blue-solid);color:var(--text-on-contrast);border-color:var(--status-info-border)}.enterprise-admin-form label:has(input[type=checkbox]){display:flex;align-items:center}.enterprise-admin-form input[type=checkbox]{width:auto}.enterprise-search{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}.enterprise-management>section{margin:20px 0}@media(max-width:920px){.enterprise-admin-grid{grid-template-columns:1fr}}@media(max-width:580px){.enterprise-admin-fields,.enterprise-search{grid-template-columns:1fr}}
-.invoice-settings-panel{border-top:3px solid var(--status-danger-border)!important}.invoice-settings-panel>p,.enterprise-admin-grid>section>p{color:var(--text-muted);font-size:13px}.subscription-admin-table{min-width:1180px!important}.subscription-admin-table td small{color:var(--text-muted)}.subscription-admin-detail-row>td{padding-top:0!important;background:var(--bg)}.subscription-admin-detail-row details summary{color:var(--accent-blue-text);cursor:pointer;font-weight:650;padding:6px 0}.subscription-admin-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 0 4px}.subscription-admin-details span{display:grid;gap:4px;overflow-wrap:anywhere}.subscription-admin-details b{color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}@media(max-width:720px){.subscription-admin-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.payment-admin-table{min-width:1120px!important}.payment-admin-table td small{color:var(--text-muted)}.payment-gstin-editor{display:flex;gap:6px;align-items:center}.payment-gstin-editor input{min-width:145px;max-width:175px}.payment-gstin-editor button{white-space:nowrap}
+.enterprise-management {
+  display: grid;
+  gap: 20px;
+}
+
+.enterprise-management > h2 {
+  margin: 0;
+  font-family: Sora, Inter, "Segoe UI", sans-serif;
+  letter-spacing: -.035em;
+}
+
+.enterprise-management > p {
+  margin: -10px 0 4px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.enterprise-management > section,
+.enterprise-admin-grid > section {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 26px);
+  box-shadow: var(--shadow-sm);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.enterprise-management > section {
+  margin: 0;
+}
+
+.enterprise-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.enterprise-admin-grid h3,
+.enterprise-management > section h3 {
+  margin: 0 0 6px;
+  font-family: Sora, Inter, "Segoe UI", sans-serif;
+  font-size: 18px;
+  font-weight: 720;
+  letter-spacing: -.025em;
+  color: var(--text);
+}
+
+.invoice-settings-panel {
+  position: relative;
+  overflow: hidden;
+  border-top: 3px solid var(--brand) !important;
+  background: radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 45%), var(--surface) !important;
+}
+
+.invoice-settings-panel > p,
+.enterprise-admin-grid > section > p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.enterprise-admin-form {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0 0;
+}
+
+.enterprise-admin-form h4 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.enterprise-admin-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+}
+
+.enterprise-admin-fields label {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.enterprise-admin-fields label:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.enterprise-admin-fields input,
+.enterprise-admin-fields select,
+.enterprise-admin-fields textarea,
+.enterprise-search input,
+.enterprise-search select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--input-text);
+  font-size: 13px;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+.enterprise-admin-fields textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.enterprise-admin-fields input:focus,
+.enterprise-admin-fields select:focus,
+.enterprise-admin-fields textarea:focus,
+.enterprise-search input:focus,
+.enterprise-search select:focus {
+  outline: 0;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+.enterprise-admin-form label:has(input[type=checkbox]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.enterprise-admin-form input[type=checkbox] {
+  width: auto;
+  min-height: 0;
+}
+
+.enterprise-admin-form button,
+.enterprise-admin-actions button {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand-gradient);
+  color: var(--text-on-brand);
+  font-size: 13px;
+  font-weight: 750;
+  box-shadow: var(--shadow-brand);
+  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+
+.enterprise-admin-form button:hover:not(:disabled),
+.enterprise-admin-actions button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  color: var(--text-on-brand);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--brand) 28%, transparent);
+}
+
+.enterprise-admin-form button:active:not(:disabled),
+.enterprise-admin-actions button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.enterprise-search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin: 14px 0 12px;
+}
+
+.enterprise-search select {
+  min-width: 150px;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--table-border);
+  border-radius: 12px;
+  background: var(--table-row-bg);
+}
+
+.enterprise-management table {
+  min-width: 660px;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.enterprise-management th,
+.enterprise-management td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--table-border);
+  font-size: 13px;
+}
+
+.enterprise-management th {
+  background: var(--table-header-bg);
+  color: var(--table-header-text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.enterprise-management tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.enterprise-management tbody tr[tabindex] {
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+
+.enterprise-management tbody tr[tabindex]:hover td {
+  background: var(--table-row-hover);
+}
+
+.enterprise-management tbody tr[aria-selected=true] td {
+  background: color-mix(in srgb, var(--brand) 10%, var(--table-row-bg));
+  color: var(--text);
+}
+
+.enterprise-admin-grid > section > p:only-child {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  padding: 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.subscription-admin-table {
+  min-width: 1180px !important;
+}
+
+.subscription-admin-table td small,
+.payment-admin-table td small {
+  color: var(--text-muted);
+}
+
+.subscription-admin-detail-row > td {
+  padding-top: 0 !important;
+  background: var(--bg);
+}
+
+.subscription-admin-detail-row details summary {
+  color: var(--accent-blue-text);
+  cursor: pointer;
+  font-weight: 650;
+  padding: 6px 0;
+}
+
+.subscription-admin-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0 4px;
+}
+
+.subscription-admin-details span {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.subscription-admin-details b {
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.payment-admin-table {
+  min-width: 1120px !important;
+}
+
+.payment-gstin-editor {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.payment-gstin-editor input {
+  min-width: 145px;
+  max-width: 175px;
+}
+
+.payment-gstin-editor button {
+  white-space: nowrap;
+}
+
+@media (max-width: 920px) {
+  .enterprise-admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .subscription-admin-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .enterprise-management > section,
+  .enterprise-admin-grid > section {
+    padding: 16px;
+    border-radius: 15px;
+  }
+  .enterprise-admin-fields,
+  .enterprise-search {
+    grid-template-columns: 1fr;
+  }
+  .enterprise-admin-form button,
+  .enterprise-admin-actions button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enterprise-management > section,
+  .enterprise-admin-grid > section,
+  .enterprise-admin-fields input,
+  .enterprise-admin-fields select,
+  .enterprise-admin-fields textarea,
+  .enterprise-admin-form button,
+  .enterprise-admin-actions button,
+  .enterprise-management tbody tr[tabindex] {
+    transition: none !important;
+  }
+  .enterprise-admin-form button:hover:not(:disabled),
+  .enterprise-admin-actions button:hover:not(:disabled),
+  .enterprise-admin-form button:active:not(:disabled),
+  .enterprise-admin-actions button:active:not(:disabled) {
+    transform: none;
+  }
+}

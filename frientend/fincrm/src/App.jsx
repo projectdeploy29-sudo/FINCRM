@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { lazy, startTransition, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { createApi } from './api'
 import { modules as allModules } from './config/modules'
 import Login from './components/Login'
@@ -183,15 +183,18 @@ export default function App() {
   }
   if (!token) return <Login onLogin={signIn} />
   const active = visibleModules.find((module) => module.id === activeModule) || visibleModules[0]
+  function navigateModule(nextModule) {
+    startTransition(() => setActiveModule(nextModule))
+  }
   if (isSuperAdmin) return <>
-    <PlatformAdminShell user={profile} activeModule={activeModule} onNavigate={setActiveModule} onSignOut={signOut} theme={appTheme} onToggleTheme={toggleAppTheme}>
+    <PlatformAdminShell user={profile} activeModule={activeModule} onNavigate={navigateModule} onSignOut={signOut} theme={appTheme} onToggleTheme={toggleAppTheme}>
       <div className="page-transition" key={activeModule}><Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark" /><p>Loading view…</p></div>}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : activeModule === 'edit-plans' ? <SubscriptionPlanManagementPage api={api} /> : activeModule === 'demo-requests' ? <DemoRequestsManagementPage api={api} /> : activeModule === 'contact-inquiries' ? <ContactInquiriesManagementPage api={api} /> : <EnterpriseManagementPage api={api} />}</Suspense></div>
     </PlatformAdminShell>
     {showPostLoginLoading && <PostLoginLoading user={profile} />}
   </>
   function changeRole(code) { setActiveRole(code); localStorage.setItem('fincrm_active_role', code); setActiveModule('dashboard'); setDrillTarget(null) }
   return <>
-    <AppShell user={profile} modules={visibleModules} activeModule={activeModule} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onRoleChange={changeRole} onSignOut={signOut} theme={appTheme} onToggleTheme={toggleAppTheme}>
+    <AppShell user={profile} modules={visibleModules} activeModule={activeModule} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={navigateModule} onRoleChange={changeRole} onSignOut={signOut} theme={appTheme} onToggleTheme={toggleAppTheme}>
       <div className="page-transition" key={`${activeModule}-${activeRole}`}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : roleCode === 'lead_portal' ? <LeadPortalDashboard key={`lead-portal-${activeRole}`} api={api} /> : activeModule === 'enterprise-management' ? <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark" /><p>Loading view…</p></div>}><EnterpriseManagementPage api={api} /></Suspense> : activeModule === 'plans' ? <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark"/><p>Loading plans…</p></div>}><PlanCatalog api={api} user={profile?.user || profile} /></Suspense> : activeModule === 'pipeline' ? <PipelinePage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'reports' ? <ReportPage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'followups' ? <FollowUpsPage modules={visibleModules} api={api} user={profile} /> : activeModule === 'payments' ? <PaymentsPage api={api} user={profile} /> : active?.type === 'dashboard' ? <Dashboard key={`${profile?.role?.code || 'loading'}-${activeRole}`} api={api} user={profile} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onDrillDown={setDrillTarget} /> : active?.type === 'today' ? <TodayPage key={`${activeRole}-today`} api={api} /> : active && <ResourcePage key={active.id} module={active} api={api} user={profile} />}</div>
       {drillTarget && <Drilldown api={api} target={{ ...drillTarget, dateRange }} onClose={() => setDrillTarget(null)} />}
       {roleCode !== 'lead_portal' && <Suspense fallback={null}><AIAssistant key={activeRole} api={api} roleName={profile?.role?.name} /></Suspense>}
