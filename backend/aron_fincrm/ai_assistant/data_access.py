@@ -1,7 +1,8 @@
 import re
 
-from django.db.models import Count, Q, Sum
+from django.db.models import CharField, Count, Q, Sum
 from django.contrib.contenttypes.models import ContentType
+from django.db.models.functions import Cast
 
 from accounts.models import Manager, TeamLead
 from customers.models import Customer
@@ -57,9 +58,18 @@ def _accessible_whatsapp_messages(queryset, data):
     from leads.models import Lead
     from tasks.models import CostomerFollowUp
 
-    lead_ids = data['leads'].values_list('id', flat=True)
-    customer_followup_ids = data['customer_followups'].values_list('id', flat=True)
-    lead_followup_ids = data['lead_followups'].values_list('id', flat=True)
+    # WhatsAppMessage.object_id is a CharField because it is a generic foreign
+    # key. Cast each related primary key to text before using it in the IN
+    # subqueries; PostgreSQL will not compare varchar directly to UUID/bigint.
+    lead_ids = data['leads'].annotate(
+        _whatsapp_object_id=Cast('pk', output_field=CharField(max_length=64)),
+    ).values_list('_whatsapp_object_id', flat=True)
+    customer_followup_ids = data['customer_followups'].annotate(
+        _whatsapp_object_id=Cast('pk', output_field=CharField(max_length=64)),
+    ).values_list('_whatsapp_object_id', flat=True)
+    lead_followup_ids = data['lead_followups'].annotate(
+        _whatsapp_object_id=Cast('pk', output_field=CharField(max_length=64)),
+    ).values_list('_whatsapp_object_id', flat=True)
     return queryset.filter(
         Q(followup_kind='lead', content_type=ContentType.objects.get_for_model(Lead, for_concrete_model=False), object_id__in=lead_ids)
         | Q(followup_kind='customer', content_type=ContentType.objects.get_for_model(CostomerFollowUp, for_concrete_model=False), object_id__in=customer_followup_ids)
