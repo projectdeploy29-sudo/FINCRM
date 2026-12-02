@@ -315,8 +315,8 @@
   .manual-scene { display: flex; flex-direction: column; gap: 26px; padding: 29px 0 44px; scroll-margin-top: 150px; }
   .manual-scene-copy { display: contents; }
   .manual-section-heading { order: 0; width: 100%; }
-  .manual-step-list { order: 1; width: 100%; }
-  .manual-scene-visual { position: static; order: 2; width: 100%; padding: 0; }
+  .manual-step-list { order: 2; width: 100%; }
+  .manual-scene-visual { position: static; order: 1; width: 100%; padding: 0; }
   .manual-requirements-grid,.manual-playbooks,.manual-flow-card,.manual-roles-block,.manual-troubleshooting,.manual-faq-list,.manual-support-content,.manual-scene-copy>.manual-callout,.manual-scene-copy>.manual-subheading { order: 3; width: 100%; }
   .manual-scene-copy>.manual-subheading { margin: 0; }
   .manual-device-figure.is-desktop .manual-laptop { max-width: 680px; }
@@ -361,11 +361,12 @@
   .manual-section-heading>span { font-size: 7px; }
   .manual-section-heading h2 { font-size: clamp(25px,8vw,33px); }
   .manual-section-heading p { font-size: 10px; }
-  .manual-step-list { gap: 5px; }
-  .manual-step { grid-template-columns: 29px minmax(0,1fr); gap: 9px; padding: 10px 8px 11px 0; }
-  .manual-step-list::before { left: 14px; }
-  .manual-step-number { width: 28px; height: 28px; border-radius: 9px; font-size: 7px; }
-  .manual-step-content h3 { font-size: 10px; }
+  .manual-step-list { display: flex; gap: 8px; width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 9px; scroll-padding-inline: 2px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .manual-step-list::before { display: none; }
+  .manual-step { flex: 0 0 min(78vw,280px); grid-template-columns: 27px minmax(0,1fr); align-items: start; gap: 8px; min-height: 100%; padding: 10px; border: 1px solid var(--manual-border); background: var(--manual-surface); scroll-snap-align: start; }
+  .manual-step:hover { transform: none; }
+  .manual-step-number { width: 27px; height: 27px; border-radius: 9px; font-size: 7px; }
+  .manual-step-content h3 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 10px; }
   .manual-step-content>p { font-size: 9px; }
   .manual-device-figure { gap: 10px; }
   .manual-device-figure.is-desktop .manual-laptop { max-width: 100%; }
