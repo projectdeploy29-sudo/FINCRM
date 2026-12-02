@@ -221,8 +221,8 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
   const sectionScreenshots = [...new Set(section.steps
     .map((item) => item.screenshot)
     .filter((key) => manualScreenshots[key]?.[mode] && !failedImages.has(`${mode}:${key}`)))]
-  const hotspot = step?.hotspot?.[mode]
-  const debugHotspots = debugEnabled ? section.steps.filter((item) => item.screenshot === screenshotKey && item.hotspot?.[mode]) : []
+  const hotspot = mode === 'desktop' ? step?.hotspot?.[mode] : null
+  const debugHotspots = mode === 'desktop' && debugEnabled ? section.steps.filter((item) => item.screenshot === screenshotKey && item.hotspot?.[mode]) : []
   const image = <img
     key={imageId}
     className="manual-screen-image"
@@ -230,8 +230,8 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
     alt={screenshot.alt}
     loading="lazy"
     decoding="async"
-    width={mode === 'desktop' ? 1858 : 1376}
-    height={mode === 'desktop' ? 980 : 3040}
+    width={mode === 'desktop' ? 1858 : 1320}
+    height={mode === 'desktop' ? 980 : 2868}
     onError={() => onImageError(imageId)}
     style={hotspot ? {
       transformOrigin: `${hotspot.x + hotspot.w / 2}% ${hotspot.y + hotspot.h / 2}%`,
@@ -251,7 +251,7 @@ function DeviceFrame({ mode, step, section, failedImages, onImageError, onSelect
       <div className="manual-browser-chrome"><span className="manual-window-dots"><i /><i /><i /></span><span className="manual-browser-address">{browserAddress}</span><span className="manual-browser-lock" aria-hidden="true">⌑</span></div>
       {screen}
       <span className="manual-laptop-base" aria-hidden="true" />
-    </div> : <div className="manual-mobile-artwork">{image}{hotspotOverlays}</div>}
+    </div> : <div className="manual-mobile-artwork"><div className="manual-iphone-screen">{image}<span className="manual-dynamic-island" aria-hidden="true"/><span className="manual-home-indicator" aria-hidden="true"/></div><span className="manual-iphone-button manual-iphone-volume" aria-hidden="true"/><span className="manual-iphone-button manual-iphone-power" aria-hidden="true"/></div>}
     <figcaption className="manual-frame-caption" aria-live="polite">
       <span>{screenshot.pageTitle}</span>
       <strong>{step?.caption || step?.title}</strong>
