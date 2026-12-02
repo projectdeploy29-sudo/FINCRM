@@ -11,12 +11,6 @@ import ReportPage from './components/ReportPage'
 import SettingsPage from './components/SettingsPage'
 import Drilldown from './components/Drilldown'
 import LeadPortalDashboard from './components/LeadPortalDashboard'
-import AIAssistant from './components/AIAssistant'
-import EnterpriseCheckoutPage from './components/EnterpriseCheckoutPage'
-import EnterpriseManagementPage from './components/EnterpriseManagementPage'
-import DemoRequestsManagementPage from './components/DemoRequestsManagementPage'
-import ContactInquiriesManagementPage from './components/ContactInquiriesManagementPage'
-import SubscriptionPlanManagementPage from './components/SubscriptionPlanManagementPage'
 import PostLoginLoading from './components/PostLoginLoading'
 import BrandFooter from './components/BrandFooter'
 import { getPresetDateRange } from './dateRange'
@@ -25,6 +19,12 @@ import useTheme from './hooks/useTheme'
 import logoUrl from './assets/logo.jpg'
 
 const PlanCatalog = lazy(() => import('./components/PlanCatalog'))
+const AIAssistant = lazy(() => import('./components/AIAssistant'))
+const EnterpriseCheckoutPage = lazy(() => import('./components/EnterpriseCheckoutPage'))
+const EnterpriseManagementPage = lazy(() => import('./components/EnterpriseManagementPage'))
+const DemoRequestsManagementPage = lazy(() => import('./components/DemoRequestsManagementPage'))
+const ContactInquiriesManagementPage = lazy(() => import('./components/ContactInquiriesManagementPage'))
+const SubscriptionPlanManagementPage = lazy(() => import('./components/SubscriptionPlanManagementPage'))
 const ThemeTestPage = import.meta.env.DEV ? lazy(() => import('./components/ThemeTestPage')) : null
 
 const baseModules = ['dashboard','today','customers','leads','payments','employees','team-leads','managers','departments','teams','organization','plans','subscription','billing','hierarchy']
@@ -151,7 +151,7 @@ export default function App() {
   }, [showPostLoginLoading])
 
   if (isThemeTestRoute) return <Suspense fallback={<div className="route-fallback" role="status">Loading theme specimens…</div>}><ThemeTestPage /></Suspense>
-  if (new URLSearchParams(window.location.search).has('enterprise_checkout') || window.sessionStorage.getItem('fincrm_enterprise_checkout')) return <EnterpriseCheckoutPage />
+  if (new URLSearchParams(window.location.search).has('enterprise_checkout') || window.sessionStorage.getItem('fincrm_enterprise_checkout')) return <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark" /><p>Loading checkout…</p></div>}><EnterpriseCheckoutPage /></Suspense>
   if (new URLSearchParams(window.location.search).has('reset_uid') && new URLSearchParams(window.location.search).has('reset_token')) return <Login onLogin={signIn} />
 
   function signIn(data) {
@@ -185,16 +185,16 @@ export default function App() {
   const active = visibleModules.find((module) => module.id === activeModule) || visibleModules[0]
   if (isSuperAdmin) return <>
     <PlatformAdminShell user={profile} activeModule={activeModule} onNavigate={setActiveModule} onSignOut={signOut} theme={appTheme} onToggleTheme={toggleAppTheme}>
-      <div className="page-transition" key={activeModule}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : activeModule === 'edit-plans' ? <SubscriptionPlanManagementPage api={api} /> : activeModule === 'demo-requests' ? <DemoRequestsManagementPage api={api} /> : activeModule === 'contact-inquiries' ? <ContactInquiriesManagementPage api={api} /> : <EnterpriseManagementPage api={api} />}</div>
+      <div className="page-transition" key={activeModule}><Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark" /><p>Loading view…</p></div>}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : activeModule === 'edit-plans' ? <SubscriptionPlanManagementPage api={api} /> : activeModule === 'demo-requests' ? <DemoRequestsManagementPage api={api} /> : activeModule === 'contact-inquiries' ? <ContactInquiriesManagementPage api={api} /> : <EnterpriseManagementPage api={api} />}</Suspense></div>
     </PlatformAdminShell>
     {showPostLoginLoading && <PostLoginLoading user={profile} />}
   </>
   function changeRole(code) { setActiveRole(code); localStorage.setItem('fincrm_active_role', code); setActiveModule('dashboard'); setDrillTarget(null) }
   return <>
     <AppShell user={profile} modules={visibleModules} activeModule={activeModule} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onRoleChange={changeRole} onSignOut={signOut} theme={appTheme} onToggleTheme={toggleAppTheme}>
-      <div className="page-transition" key={`${activeModule}-${activeRole}`}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : roleCode === 'lead_portal' ? <LeadPortalDashboard key={`lead-portal-${activeRole}`} api={api} /> : activeModule === 'enterprise-management' ? <EnterpriseManagementPage api={api} /> : activeModule === 'plans' ? <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark"/><p>Loading plans…</p></div>}><PlanCatalog api={api} user={profile?.user || profile} /></Suspense> : activeModule === 'pipeline' ? <PipelinePage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'reports' ? <ReportPage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'followups' ? <FollowUpsPage modules={visibleModules} api={api} user={profile} /> : activeModule === 'payments' ? <PaymentsPage api={api} user={profile} /> : active?.type === 'dashboard' ? <Dashboard key={`${profile?.role?.code || 'loading'}-${activeRole}`} api={api} user={profile} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onDrillDown={setDrillTarget} /> : active?.type === 'today' ? <TodayPage key={`${activeRole}-today`} api={api} /> : active && <ResourcePage key={active.id} module={active} api={api} user={profile} />}</div>
+      <div className="page-transition" key={`${activeModule}-${activeRole}`}>{activeModule === 'settings' ? <SettingsPage api={api} user={profile} onProfileUpdated={setProfile} onNavigate={setActiveModule} /> : roleCode === 'lead_portal' ? <LeadPortalDashboard key={`lead-portal-${activeRole}`} api={api} /> : activeModule === 'enterprise-management' ? <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark" /><p>Loading view…</p></div>}><EnterpriseManagementPage api={api} /></Suspense> : activeModule === 'plans' ? <Suspense fallback={<div className="route-fallback" role="status"><span className="route-fallback-mark"/><p>Loading plans…</p></div>}><PlanCatalog api={api} user={profile?.user || profile} /></Suspense> : activeModule === 'pipeline' ? <PipelinePage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'reports' ? <ReportPage api={api} dateRange={dateRange} onDrillDown={setDrillTarget} /> : activeModule === 'followups' ? <FollowUpsPage modules={visibleModules} api={api} user={profile} /> : activeModule === 'payments' ? <PaymentsPage api={api} user={profile} /> : active?.type === 'dashboard' ? <Dashboard key={`${profile?.role?.code || 'loading'}-${activeRole}`} api={api} user={profile} dateRange={dateRange} onDateRangeChange={changeDateRange} onNavigate={setActiveModule} onDrillDown={setDrillTarget} /> : active?.type === 'today' ? <TodayPage key={`${activeRole}-today`} api={api} /> : active && <ResourcePage key={active.id} module={active} api={api} user={profile} />}</div>
       {drillTarget && <Drilldown api={api} target={{ ...drillTarget, dateRange }} onClose={() => setDrillTarget(null)} />}
-      {roleCode !== 'lead_portal' && <AIAssistant key={activeRole} api={api} roleName={profile?.role?.name} />}
+      {roleCode !== 'lead_portal' && <Suspense fallback={null}><AIAssistant key={activeRole} api={api} roleName={profile?.role?.name} /></Suspense>}
     </AppShell>
     {showPostLoginLoading && <PostLoginLoading user={profile} />}
   </>

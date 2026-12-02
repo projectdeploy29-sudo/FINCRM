@@ -80,7 +80,14 @@ export default function LandingPage({ onNavigate }) {
     let frame = 0
     const update = () => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => setShowDemoPill(hero.getBoundingClientRect().bottom < 0))
+      frame = requestAnimationFrame(() => {
+        const pastHero = hero.getBoundingClientRect().bottom < 0
+        const finalCta = document.querySelector('.public-home .home-final-cta')
+        const footer = document.querySelector('.home-footer')
+        const nearBottomCta = (finalCta && finalCta.getBoundingClientRect().top < window.innerHeight - 36)
+          || (footer && footer.getBoundingClientRect().top < window.innerHeight - 20)
+        setShowDemoPill(pastHero && !nearBottomCta)
+      })
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
@@ -122,7 +129,7 @@ export default function LandingPage({ onNavigate }) {
 
     <section className="teaser-grid"><Reveal id="plans" className="teaser-card plans-teaser"><span className="eyebrow">PLANS FOR YOUR NEXT STAGE</span><h2>The right workspace<br/>for your team.</h2><p>Compare capacity and features from our live plan catalog. Pricing is always current with the backend.</p><button type="button" className="button-primary" onClick={()=>onNavigate('plans')}>Explore plans <span>↗</span></button><div className="teaser-orbit teaser-orbit-red"><i/><i/><i/></div></Reveal><Reveal id="demo-request" className="teaser-card demo-teaser" delay={100}><span className="eyebrow">14 DAYS · NO PAYMENT REQUIRED</span><h2>See your work<br/>in a clearer light.</h2><p>Request a demo workspace with staff accounts, lead records, and AI tokens to explore.</p><button type="button" className="button-light" onClick={()=>onNavigate('demo')}>Request a free demo <span>→</span></button><div className="demo-perks"><span>2 staff accounts</span><i/><span>2 lead records</span><i/><span>50 AI tokens</span></div></Reveal></section>
 
-    <section className="home-final-cta"><div><span className="eyebrow">YOUR TEAM’S NEXT STEP STARTS HERE</span><h2>Bring every lending relationship into <em>focus.</em></h2><p>One workspace for the people, follow-ups, and decisions that move lending forward.</p></div><div className="final-cta-actions"><button type="button" className="button-primary" onClick={()=>onNavigate('demo')}>See Auron in action <span>↗</span></button><button type="button" className="button-quiet" onClick={()=>onNavigate('login')}>Already have an account? Sign in</button></div><img className="home-cta-dragon" src={logoUrl} alt="" aria-hidden="true"/></section>
+    <section className="home-final-cta"><div><span className="eyebrow">YOUR TEAM’S NEXT STEP STARTS HERE</span><h2>Move every lending workflow <em>forward.</em></h2><p>One workspace for the people, follow-ups, and decisions that move lending forward.</p></div><div className="final-cta-actions"><button type="button" className="button-primary" onClick={()=>onNavigate('demo')}>See Auron in action <span>↗</span></button><button type="button" className="button-quiet" onClick={()=>onNavigate('login')}>Already have an account? Sign in</button></div><img className="home-cta-dragon" src={logoUrl} alt="" aria-hidden="true"/></section>
     {showDemoPill&&<button type="button" className="mobile-demo-pill" onClick={()=>onNavigate('demo')}>Request free demo <span aria-hidden="true">↗</span></button>}
   </main>
 }

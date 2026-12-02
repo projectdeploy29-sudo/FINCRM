@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { API_ROOT, readApiResponse } from '../api'
+import SuccessModal from './SuccessModal'
 import './PublicInfoPage.css'
 
 const contactDetails = [
@@ -179,7 +180,7 @@ function ContactContent() {
         throw new Error(result?.detail || fieldError || 'We could not send your message. Please try again.')
       }
       form.reset()
-      setSubmissionMessage(result?.detail || 'Your message was received. Our team will contact you soon.')
+      setSubmissionMessage(result?.detail || 'Our team will contact you soon.')
     } catch (error) {
       setSubmissionError(error.message || 'We could not send your message. Please try again.')
     } finally {
@@ -203,9 +204,17 @@ function ContactContent() {
           <label className="contact-inquiry-note">Inquiry note<textarea name="inquiry_note" rows="5" maxLength="5000" required /></label>
         </div>
         {submissionError && <p className="contact-form-message is-error" role="alert">{submissionError}</p>}
-        {submissionMessage && <p className="contact-form-message is-success" role="status">{submissionMessage}</p>}
-        <button className="contact-form-submit" type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Send message'} <span aria-hidden="true">↗</span></button>
+        <button className="contact-form-submit" type="submit" disabled={submitting}>
+          {submitting && <i className="btn-spinner" aria-hidden="true" />}
+          {submitting ? 'Sending…' : 'Send message'} <span aria-hidden="true">↗</span>
+        </button>
       </form>
+      <SuccessModal
+        open={Boolean(submissionMessage)}
+        title="Message sent!"
+        message="Our team will contact you soon."
+        onClose={() => setSubmissionMessage('')}
+      />
     </section>
     <a className="public-info-external-link" href="https://alphaauron.com/contact" target="_blank" rel="noopener noreferrer">Open Alpha Auron contact page <span aria-hidden="true">↗</span></a>
   </div>

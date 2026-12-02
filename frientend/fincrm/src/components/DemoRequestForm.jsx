@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { API_ROOT, readApiResponse } from '../api'
+import SuccessModal from './SuccessModal'
 import './DemoRequestForm.css'
 
 const initialForm = {
@@ -87,8 +88,9 @@ export default function DemoRequestForm() {
       })
       const data = await readApiResponse(response)
       if (!response.ok) throw new Error(firstError(data))
-      setSuccess(data.detail || 'Our team will contact you using the details you provided to activate your demo.')
+      setSuccess(data.detail || 'Our team will contact you soon.')
       setForm(initialForm)
+      setStep(0)
     } catch (exception) {
       setError(exception.message)
     } finally {
@@ -116,9 +118,7 @@ export default function DemoRequestForm() {
 
       <div className="landing-demo-form-card">
         <div className="landing-demo-form-heading"><span>DEMO REQUEST</span><h2>Your organization details</h2><p>Share your work and contact information. We’ll take it from there.</p></div>
-        {success ? <div className="demo-request-success" role="status" aria-live="polite">
-          <span aria-hidden="true">✓</span><p>Request received</p><h3>Thanks for reaching out.</h3><div>{success}</div>
-        </div> : <form ref={formRef} className="landing-demo-form" onSubmit={submit}>
+        <form ref={formRef} className="landing-demo-form" onSubmit={submit}>
           <div className="demo-progress" role="list" aria-label="Demo request steps">{steps.map((item,index)=><div className={`demo-progress-step${step===index?' active':''}${step>index?' complete':''}`} role="listitem" aria-current={step===index?'step':undefined} key={item.title}><span>{step>index?'✓':index+1}</span>{item.title}</div>)}</div>
           <div className="demo-progress-bar" aria-hidden="true"><i style={{width:`${((step+1)/steps.length)*100}%`}} /></div>
           <div className="landing-demo-fields" data-demo-step="current" aria-live="polite">
@@ -135,10 +135,16 @@ export default function DemoRequestForm() {
           {error&&<p className="demo-request-error" role="alert"><span>!</span>{error}</p>}
           <div className="demo-step-actions">
             {step>0&&<button type="button" onClick={()=>setStep((current)=>current-1)} disabled={busy}>← Back</button>}
-            {step<steps.length-1?<button type="button" className="next-step" onClick={nextStep}>Continue <span>→</span></button>:<button type="submit" disabled={busy}>{busy?'Sending request…':'Request my free demo'} <span>{busy?'':'↗'}</span></button>}
+            {step<steps.length-1?<button type="button" className="next-step" onClick={nextStep}>Continue <span>→</span></button>:<button type="submit" disabled={busy}>{busy&&<i className="btn-spinner" aria-hidden="true" />}{busy?'Sending request…':'Request my free demo'} <span>{busy?'':'↗'}</span></button>}
           </div>
           <p className="landing-demo-privacy">No payment required. Your information is used to review and activate your requested demo workspace.</p>
-        </form>}
+        </form>
+        <SuccessModal
+          open={Boolean(success)}
+          title="Message sent!"
+          message={success || 'Our team will contact you soon.'}
+          onClose={() => setSuccess('')}
+        />
       </div>
     </section>
   </main>

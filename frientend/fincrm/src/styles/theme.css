@@ -19,6 +19,13 @@
   --text-subtle: #94a3b8;
   --text-on-brand: #fff;
   --text-on-contrast: #f8fafc;
+  --on-contrast-text: #f8fafc;
+  --on-contrast-muted: #cbd5e1;
+  --on-contrast-subtle: #94a3b8;
+  --on-contrast-brand: #fda4af;
+  --on-contrast-border: rgba(255, 255, 255, .14);
+  --on-contrast-surface: rgba(255, 255, 255, .06);
+  --on-contrast-surface-strong: rgba(255, 255, 255, .11);
   --text-inverse: #0f172a;
   --text-disabled: #94a3b8;
   --border: rgba(255, 255, 255, .085);
@@ -129,6 +136,13 @@
   --text-subtle: #5f6b7e;
   --text-on-brand: #fff;
   --text-on-contrast: #f8fafc;
+  --on-contrast-text: #f8fafc;
+  --on-contrast-muted: #cbd5e1;
+  --on-contrast-subtle: #94a3b8;
+  --on-contrast-brand: #fda4af;
+  --on-contrast-border: rgba(255, 255, 255, .14);
+  --on-contrast-surface: rgba(255, 255, 255, .06);
+  --on-contrast-surface-strong: rgba(255, 255, 255, .11);
   --text-inverse: #f8fafc;
   --text-disabled: #566277;
   --border: #e2e8f0;
@@ -204,8 +218,8 @@
   --chart-6: #0e7490;
 }
 
-html { min-height: 100%; scroll-behavior: smooth; scroll-padding-top: 88px; background: var(--bg); }
-body { min-height: 100vh; background: var(--bg); color: var(--text); }
+html { min-height: 100%; overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 88px; background: var(--bg); }
+body { min-height: 100vh; overflow-x: clip; background: var(--bg); color: var(--text); }
 ::selection { color: var(--text-on-brand); background: var(--brand); }
 :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 
