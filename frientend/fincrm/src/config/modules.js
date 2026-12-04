@@ -62,7 +62,7 @@ export const modules = [
 ]
 
 export const onboardingFields = [
-  options('staff_type', ['manager', 'team_lead', 'employee'], 'staff type', { required: true }), text('username', 'username', 'text', { required: true }), text('email', 'email', 'email', { required: true }), text('password', 'initial password', 'password'), text('first_name'), text('last_name'), text('code', 'staff code', 'text', { required: true }), text('designation'), text('work_email', 'work email', 'email'), text('work_phone'),
+  options('staff_type', ['manager', 'team_lead', 'employee'], 'staff type', { required: true }), text('username', 'username', 'text', { required: true }), text('email', 'email', 'email', { required: true }), text('password', 'initial password', 'text', { required: true }), text('first_name'), text('last_name'), text('code', 'staff code', 'text', { required: true }), text('designation'), text('work_email', 'work email', 'email'), text('work_phone'),
   { ...select('department_id', '/organizations/departments/?active=true'), when: { field: 'staff_type', value: 'team_lead' } },
   { ...select('department_id', '/organizations/departments/?active=true'), when: { field: 'staff_type', value: 'employee' } },
   { ...select('team_id', '/organizations/teams/?active=true', { dependsOn: { field: 'department_id', optionField: 'department' } }), when: { field: 'staff_type', value: 'employee' } },

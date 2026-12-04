@@ -1,6 +1,5 @@
 from django.db import transaction
 from django.db.models import Q
-from django.utils.crypto import get_random_string
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from employes.models import Employee, EmployeeAssignmentHistory
@@ -500,7 +499,7 @@ class StaffOnboardingSerializer(serializers.Serializer):
         email = validated_data.pop('email')
         raw_password = validated_data.pop('password', None)
         if not raw_password:
-            raw_password = get_random_string(10)
+            raw_password = f'{org.name.strip() or "Organization"}@123'
 
         first_name = validated_data.pop('first_name', '')
         last_name = validated_data.pop('last_name', '')
